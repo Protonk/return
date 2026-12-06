@@ -1,7 +1,7 @@
 """Replay Gower & Wagstaff §§3.3–3.5 using only integer arithmetic."""
 
 from dataclasses import dataclass
-from math import isqrt
+from math import gcd, isqrt
 from typing import NamedTuple
 
 
@@ -186,6 +186,43 @@ def handoff_game():
                        403: {(14, 9): False, (13, 9): True}}
 
 
+def report_prefix_pair(k):
+    u = 25 + 84 * k
+    s = 4 * u
+    inputs = (s * s + 3, s * s + 3 * u)
+    for n, g in zip(inputs, (1, u)):
+        d = radicand(n)
+        walk = forward(d)
+        _, opening = next(walk)
+        _, second = next(walk)
+        event = next(squares(n))
+        hit = reverse(n, event)
+        bit = opening.q == 3
+        keys = tuple(stored_key for stored_key, _ in event.pairs)
+        assert d == n and isqrt(d) == s and opening.q == 3 * g
+        assert second.q == ((4 * s - 1) // 3 if bit else 4 * u + 1) and second.q % 8 == 5
+        assert (event.index, event.form.p, event.form.q) == (4, s - 3, 9)
+        assert keys == ((3,) if bit else ())
+        assert hit == Return(Form(3, s, g), 1, s, s, g, g)
+        assert gcd(s, n) == hit.divisor and (not bit) == (1 < hit.divisor < n)
+        print(f"  N={n}, Q1={opening.q}, s={s}, first square F{event.index} "
+              f"({event.form.p}, {event.form.q}), keys={list(keys)}, check 1 gives {hit.divisor}")
+    return inputs
+
+
+def prefix_extension_game():
+    print("\nClocked first square at u=109")
+    report_prefix_pair(1)
+    digits = "101"
+    extra = len(digits) + 24
+    a = int(digits, 2)
+    left = a << extra
+    k = (isqrt(left) - 100) // 336 + 1
+    print(f"\nShared binary prefix {digits}, {extra} further bits, k={k}")
+    for n in report_prefix_pair(k):
+        assert n >> extra == a
+
+
 def main():
     n = 22_117_019
     square = next(squares(n))
@@ -212,6 +249,7 @@ def main():
     _, _, normalized_misses = search(upper, normalized=True)
     report_miss(*normalized_misses[0], normalized=True)
     handoff_game()
+    prefix_extension_game()
 
 
 if __name__ == "__main__":

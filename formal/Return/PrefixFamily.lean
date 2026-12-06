@@ -51,6 +51,11 @@ theorem inputSqrt (k : Nat) (h : History) : (input k h).sqrt = s k := by
   have := sqrt_lt_of_lt_square hi
   omega
 
+theorem sevenDivides (k : Nat) : 7 ∣ input k .n₀ := by
+  apply Nat.dvd_of_mod_eq_zero
+  have rem : s k % 7 = 2 := by dsimp [s, u]; omega
+  simp [input, g, Nat.add_mod, Nat.mul_mod (s k), rem]
+
 theorem oddComposites (k : Nat) :
     input k .n₀ % 2 = 1 ∧ input k .n₁ % 2 = 1 ∧
     proper (input k .n₀) 7 = true ∧
@@ -59,9 +64,7 @@ theorem oddComposites (k : Nat) :
   have b := inputModFour k .n₁
   have size : 25 ≤ u k := by simp [u]
   have square : 100 * 100 ≤ s k * s k := Nat.mul_self_le_mul_self (by dsimp [s]; omega)
-  have seven : input k .n₀ % 7 = 0 := by
-    have rem : s k % 7 = 2 := by dsimp [s, u]; omega
-    simp [input, g, Nat.add_mod, Nat.mul_mod (s k), rem]
+  have seven := Nat.mod_eq_zero_of_dvd (sevenDivides k)
   have factor : input k .n₁ = u k * (16 * u k + 3) := by unfold input s g; grind
   have divides : u k ∣ input k .n₁ := ⟨_, factor⟩
   refine ⟨by omega, by omega, ?_, factor, ?_⟩

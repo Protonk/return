@@ -143,6 +143,8 @@ import Return
 #print axioms Return.PrefixFamily.fixedLengthPositive
 #check Return.PrefixFamily.oddComposites
 #print axioms Return.PrefixFamily.oddComposites
+#check Return.PrefixFamily.sevenDivides
+#print axioms Return.PrefixFamily.sevenDivides
 #check Return.PrefixFamily.radicand_eq
 #print axioms Return.PrefixFamily.radicand_eq
 #check Return.PrefixFamily.inputSqrt
@@ -167,3 +169,13 @@ import Return
 #print axioms Return.PrefixFamily.publicInputControl
 #check Return.PrefixFamily.ordinaryQueueKeys
 #print axioms Return.PrefixFamily.ordinaryQueueKeys
+
+-- A common, arbitrarily prescribed binary prefix is public too.
+#check Return.PrefixGame.prefixHandoff
+#print axioms Return.PrefixGame.prefixHandoff
+#check Return.PrefixGame.fillsCylinder
+#print axioms Return.PrefixGame.fillsCylinder
+#check Return.PrefixGame.contains_iff_digits
+#print axioms Return.PrefixGame.contains_iff_digits
+#check Return.PrefixGame.nextMove
+#print axioms Return.PrefixGame.nextMove
