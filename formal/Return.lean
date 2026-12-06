@@ -8,3 +8,4 @@ import Return.TwoBit
 import Return.Marked
 import Return.FirstMatch
 import Return.Resume
+import Return.ImmediateReturn

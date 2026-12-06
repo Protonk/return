@@ -141,4 +141,50 @@ where
         · contradiction
         · exact ih _ _ (step f hf) _ later
 
+theorem congruentSquareGap {n s : Nat} {e : Square} (square : e.form.q = e.root * e.root)
+    (valid : e.form.p * e.form.p + e.form.prevQ * e.form.q = radicand n)
+    (congr : e.form.p % e.root = s % e.root) : e.root ∣ radicand n - s * s := by
+  have multiple : e.root ∣ e.form.prevQ * e.form.q :=
+    Nat.dvd_mul_left_of_dvd (square ▸ Nat.dvd_mul_right _ _) _
+  have sameSquare : radicand n % e.root = (s * s) % e.root := by
+    rw [← valid, Nat.add_mod, Nat.mod_eq_zero_of_dvd multiple, Nat.add_zero, Nat.mod_mod,
+      Nat.mul_mod, Nat.mul_mod s, congr]
+  exact Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq sameSquare)
+
+/-- The middle coefficient of the inverse root reaches s when the public
+residue agrees with s. The invariant supplies the exact division by r. -/
+theorem inverseRootAtS {n s : Nat} {e : Square} (root : (radicand n).sqrt = s)
+    (even : e.index % 2 = 0) (positive : 0 < e.root) (square : e.form.q = e.root * e.root)
+    (valid : e.form.p * e.form.p + e.form.prevQ * e.form.q = radicand n)
+    (le : e.form.p ≤ s) (congr : e.form.p % e.root = s % e.root) (gap : s * s < radicand n) :
+    inverseRoot? n e = some ⟨e.root, s, (radicand n - s * s) / e.root⟩ := by
+  have correction := Nat.sub_mod_eq_zero_of_mod_eq congr.symm
+  have divisible := Nat.mod_eq_zero_of_dvd (congruentSquareGap square valid congr)
+  rw [square] at valid
+  simp [inverseRoot?, completeForm?, guard, root, even, Nat.ne_of_gt positive, square, le,
+    valid, correction, gap, divisible]
+
+/-- Any positive reverse allowance suffices. At this symmetry the evaluator
+still checks the extracted end coefficient against the original input. -/
+theorem reverseSquareFirstCheck {n s r g : Nat} {e : Square} (fuel : Nat)
+    (root : (radicand n).sqrt = s) (start : inverseRoot? n e = some ⟨r, s, g⟩)
+    (positive : 0 < g) (divides : g ∣ 2 * s) :
+    reverseSquare n e (fuel + 1) =
+      if key g ≠ 0 ∧ key g ∣ n then .returned ⟨1, s, s, g, key g⟩ else .invalid := by
+  have symmetry : (s + s) / g * g - s = s := by
+    rw [← Nat.two_mul, Nat.div_mul_cancel divides]; omega
+  have nonzero : key g ≠ 0 := by unfold key; split <;> omega
+  simp [reverseSquare, start, root, reverseChecks, symmetry, nonzero, Nat.dvd_iff_mod_eq_zero]
+
+/-- Four actual arrivals, including the fourth even when it is a stop. -/
+theorem forwardFirstFour {n : Nat} {a b c d : Form} (enough : 1 ≤ cutoff (radicand n))
+    (start : initial n = a) (ab : advance (radicand n).sqrt a = b)
+    (bc : advance (radicand n).sqrt b = c) (cd : advance (radicand n).sqrt c = d)
+    (continues : b.q ≠ 1) : ∃ tail, forward n = ⟨1, a⟩ :: ⟨2, b⟩ :: ⟨3, c⟩ :: ⟨4, d⟩ :: tail := by
+  obtain ⟨fuel, hf⟩ : ∃ fuel, 2 * cutoff (radicand n) + 2 = fuel + 4 :=
+    ⟨2 * cutoff (radicand n) - 2, by omega⟩
+  simp only [forward]
+  rw [hf, start]
+  simp [walk, ab, bc, cd, continues]
+
 end Return

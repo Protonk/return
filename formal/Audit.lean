@@ -127,3 +127,11 @@ import Return
 #print axioms Return.Resume.imperfectMemoryCost
 #check Return.Resume.checkpointPrices
 #print axioms Return.Resume.checkpointPrices
+
+-- A congruent square whose gap quotient divides twice the integer square root.
+#check Return.immediateReturn
+#print axioms Return.immediateReturn
+#check Return.inverseRootAtS
+#print axioms Return.inverseRootAtS
+#check Return.reverseSquareFirstCheck
+#print axioms Return.reverseSquareFirstCheck
