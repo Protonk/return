@@ -91,19 +91,30 @@ inductive Reversal where
   | invalid
   deriving Repr, DecidableEq
 
-private def reverseChecks (n d s : Nat) : Nat → Nat → Form → Reversal
+inductive ReverseStep where
+  | more (next : Form)
+  | symmetry (p q divisor : Nat)
+  | invalid
+  deriving Repr, DecidableEq
+
+/-- One equality check, including extraction and the divisor guard on a hit. -/
+def reverseStep (n d s : Nat) (f : Form) : ReverseStep :=
+  let nextP := ((s + f.p) / f.q) * f.q - f.p
+  if nextP = f.p then
+    let divisor := key f.q
+    if divisor != 0 && n % divisor == 0 then .symmetry f.p f.q divisor else .invalid
+  else
+    match completeForm? d f.q nextP with
+    | some next => .more next
+    | none => .invalid
+
+def reverseChecks (n d s : Nat) : Nat → Nat → Form → Reversal
   | 0, _, _ => .exhausted
   | fuel + 1, done, f =>
-    let nextP := ((s + f.p) / f.q) * f.q - f.p
-    if nextP = f.p then
-      let divisor := key f.q
-      if divisor != 0 && n % divisor == 0 then
-        .returned ⟨done + 1, f.p, nextP, f.q, divisor⟩
-      else .invalid
-    else
-      match completeForm? d f.q nextP with
-      | some next => reverseChecks n d s fuel (done + 1) next
-      | none => .invalid
+    match reverseStep n d s f with
+    | .more next => reverseChecks n d s fuel (done + 1) next
+    | .symmetry p q div => .returned ⟨done + 1, p, p, q, div⟩
+    | .invalid => .invalid
 
 /-- Each unit of fuel permits one equality check, including the successful one.
 The finite investigations below use 64 checks per reversal. -/
@@ -174,7 +185,9 @@ theorem reverseSquareFirstCheck {n s r g : Nat} {e : Square} (fuel : Nat)
   have symmetry : (s + s) / g * g - s = s := by
     rw [← Nat.two_mul, Nat.div_mul_cancel divides]; omega
   have nonzero : key g ≠ 0 := by unfold key; split <;> omega
-  simp [reverseSquare, start, root, reverseChecks, symmetry, nonzero, Nat.dvd_iff_mod_eq_zero]
+  by_cases exactDiv : n % key g = 0 <;>
+    simp [reverseSquare, start, root, reverseChecks, reverseStep, symmetry, nonzero,
+      Nat.dvd_iff_mod_eq_zero, exactDiv]
 
 /-- Four actual arrivals, including the fourth even when it is a stop. -/
 theorem forwardFirstFour {n : Nat} {a b c d : Form} (enough : 1 ≤ cutoff (radicand n))
@@ -186,5 +199,26 @@ theorem forwardFirstFour {n : Nat} {a b c d : Form} (enough : 1 ≤ cutoff (radi
   simp only [forward]
   rw [hf, start]
   simp [walk, ab, bc, cd, continues]
+
+/-- Once equality is reached, extra reverse fuel preserves the same first hit. -/
+theorem reverseSquare_moreFuel {n fuel : Nat} {e : Square} {hit : Symmetry}
+    (found : reverseSquare n e fuel = .returned hit) (extra : Nat) :
+    reverseSquare n e (fuel + extra) = .returned hit := by
+  cases init : inverseRoot? n e with
+  | none => simp [reverseSquare, init] at found
+  | some f =>
+    simp only [reverseSquare, init] at found ⊢
+    exact extend _ _ found
+where
+  extend (done : Nat) (f : Form)
+      (ok : reverseChecks n (radicand n) (radicand n).sqrt fuel done f = .returned hit) :
+      reverseChecks n (radicand n) (radicand n).sqrt (fuel + extra) done f = .returned hit := by
+    clear found
+    induction fuel generalizing done f with
+    | zero => contradiction
+    | succ k ih =>
+      rw [Nat.succ_add, reverseChecks]
+      cases one : reverseStep n (radicand n) (radicand n).sqrt f <;>
+        simp only [reverseChecks, one] at ok <;> first | apply ih; exact ok | exact ok
 
 end Return

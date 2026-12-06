@@ -179,3 +179,11 @@ import Return
 #print axioms Return.PrefixGame.contains_iff_digits
 #check Return.PrefixGame.nextMove
 #print axioms Return.PrefixGame.nextMove
+
+-- One serial walker, with opaque checkpoints and a paid first reverse check.
+#check Return.Serial.factorRoute
+#print axioms Return.Serial.factorRoute
+#check Return.Serial.factorCost
+#print axioms Return.Serial.factorCost
+#check Return.Serial.commonFirstTick
+#print axioms Return.Serial.commonFirstTick

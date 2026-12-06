@@ -4,7 +4,7 @@ Give Dido any leading-one binary prefix, the integer square root $s$, the form i
 
 ## A return in one check
 
-Let $s=\lfloor\sqrt D\rfloor$. At a valid square $Q=r^2$ with $P\le s$ and $P\equiv s\pmod r$, the adjustment $(s-P)\bmod r$ vanishes. The invariant gives $r\mid D-s^2$. When $g=(D-s^2)/r>0$, the inverse root is $(r,s,g)$. If $g\mid 2s$, the next middle coefficient is $(2s/g)g-s=s$. Lean also proves that the extracted divisor, $g$ for odd $g$ and $g/2$ for even $g$, passes the evaluator’s divisibility check against the original $N$. [Inverse root](formal/Return/Walk.lean#L156) · [Checked first return](formal/Return/ImmediateReturn.lean#L40)
+Let $s=\lfloor\sqrt D\rfloor$. At a valid square $Q=r^2$ with $P\le s$ and $P\equiv s\pmod r$, the adjustment $(s-P)\bmod r$ vanishes. The invariant gives $r\mid D-s^2$. When $g=(D-s^2)/r>0$, the inverse root is $(r,s,g)$. If $g\mid 2s$, the next middle coefficient is $(2s/g)g-s=s$. Lean also proves that the extracted divisor, $g$ for odd $g$ and $g/2$ for even $g$, passes the evaluator’s divisibility check against the original $N$. [Inverse root](formal/Return/Walk.lean#L167) · [Checked first return](formal/Return/ImmediateReturn.lean#L40)
 
 Take $u=25+84k$, $s=4u$, for any $k\ge0$. The two inputs below are odd composites with $D=N$ and integer square root $s$. Seven divides $N_0$, and $N_1=u(16u+3)$. [Factorizations](formal/Return/PrefixFamily.lean#L59) · [Initialization branch](formal/Return/PrefixFamily.lean#L31) · [Integer square root](formal/Return/PrefixFamily.lean#L48)
 
