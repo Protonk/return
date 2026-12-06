@@ -278,6 +278,41 @@ def checkpoint_control():
               f" saves=1, restores={restores}")
 
 
+def deadline_prefix_101():
+    """Independently replay the two completions printed by the polynomial checker."""
+    from itertools import islice
+
+    print("\nEleven-tick deadline after prefix 101, 369 further bits, k=214187011699")
+    common = []
+    for n, expected in (
+        (6012273546923129720948750350722391225622321259216842213135655486436189015757030935853682139314135997634712539467,
+         [(20, 11)]),
+        (6012273546923129720948750350722391225622321259216842213014061445158104230241411702420640448662773785072642694303,
+         [(20, 12), (22, 9)]),
+    ):
+        d = radicand(n)
+        s = isqrt(d)
+        assert n >> 369 == 0b101 and n.bit_length() == 372
+        events = squares(n)
+        first = next(events)
+        assert (first.index, first.form.p, first.form.q) == (20, s-7, 9)
+        common.append((n >> 362, s, cutoff(d), first.pairs, first.coefficients))
+        assert first.pairs == first.coefficients == ()
+        sources = [(i, f) for i, f in islice(forward(d), 31) if i % 2 == 0 and isqrt(f.q)**2 == f.q]
+        assert [i for i, _ in sources] == [i for i, _ in expected]
+        bit = next(forward(d))[1].q > s
+        print(f"  N={n}, Q1>s={bit}, first F20=({first.form.p}, 9)")
+        for (i, f), (_, checks) in zip(sources, expected):
+            event = first if i == first.index else next(events)
+            assert (event.index, event.form) == (i, f)
+            hit = reverse(n, event)
+            assert hit.checks == checks and 1 < hit.divisor < n
+            if (i == 20) == bit:
+                assert i - 20 + checks == 11
+            print(f"    F{i}: {i-20} advances + {hit.checks} checks, divisor {hit.divisor}")
+    assert common[0] == common[1]
+
+
 def main():
     n = 22_117_019
     square = next(squares(n))
@@ -307,6 +342,7 @@ def main():
     prefix_extension_game()
     deadline_game()
     checkpoint_control()
+    deadline_prefix_101()
 
 
 if __name__ == "__main__":

@@ -257,3 +257,19 @@ import Return
 #print axioms Return.DeadlineFamily.registeredWins
 #check Return.DeadlineFamily.separation
 #print axioms Return.DeadlineFamily.separation
+
+-- The 11/12 optimum inside every prescribed cylinder, with the prefix public.
+#check Return.DeadlineFamily.prefixDeadline
+#print axioms Return.DeadlineFamily.prefixDeadline
+#check Return.DeadlineFamily.progression
+#print axioms Return.DeadlineFamily.progression
+#check Return.DeadlineFamily.growthAndSpacing
+#print axioms Return.DeadlineFamily.growthAndSpacing
+#check Return.DeadlineFamily.gapAtInputSize
+#print axioms Return.DeadlineFamily.gapAtInputSize
+#check Return.DeadlineFamily.fillsPrefix
+#print axioms Return.DeadlineFamily.fillsPrefix
+#check Return.DeadlineFamily.leadingTen
+#print axioms Return.DeadlineFamily.leadingTen
+#check Return.DeadlineFamily.example101
+#print axioms Return.DeadlineFamily.example101
