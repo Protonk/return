@@ -235,3 +235,25 @@ import Return
 #print axioms Return.Serial.oneExtraTickFrom
 #check Return.Serial.oneExtraTick
 #print axioms Return.Serial.oneExtraTick
+
+-- The three-row deadline certificate, checked on the actual arithmetic.
+#check Return.DeadlineFamily.forwardStep
+#print axioms Return.DeadlineFamily.forwardStep
+#check Return.DeadlineFamily.eligible
+#print axioms Return.DeadlineFamily.eligible
+#check Return.DeadlineFamily.inverseStart
+#print axioms Return.DeadlineFamily.inverseStart
+#check Return.DeadlineFamily.threeReturns
+#print axioms Return.DeadlineFamily.threeReturns
+#check Return.DeadlineFamily.ordinaryHandoff
+#print axioms Return.DeadlineFamily.ordinaryHandoff
+#check Return.DeadlineFamily.publicAt
+#print axioms Return.DeadlineFamily.publicAt
+#check Return.DeadlineFamily.threeRows
+#print axioms Return.DeadlineFamily.threeRows
+#check Return.DeadlineFamily.forcedEleven
+#print axioms Return.DeadlineFamily.forcedEleven
+#check Return.DeadlineFamily.registeredWins
+#print axioms Return.DeadlineFamily.registeredWins
+#check Return.DeadlineFamily.separation
+#print axioms Return.DeadlineFamily.separation

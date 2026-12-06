@@ -63,7 +63,7 @@ def eligibleSquares (n : Nat) : List Square := (forward n).filterMap Visit.squar
 def key (q : Nat) : Nat := if q % 2 = 0 then q / 2 else q
 
 /-- Recover Q from P² + Q̂ Q = D, checking positivity and exact division. -/
-private def completeForm? (d prevQ p : Nat) : Option Form := do
+def completeForm? (d prevQ p : Nat) : Option Form := do
   guard (prevQ != 0 && p * p < d)
   let remainder := d - p * p
   guard (remainder % prevQ == 0)
@@ -220,5 +220,28 @@ where
       rw [Nat.succ_add, reverseChecks]
       cases one : reverseStep n (radicand n) (radicand n).sqrt f <;>
         simp only [reverseChecks, one] at ok <;> first | apply ih; exact ok | exact ok
+
+/-- A checked segment from initialization is a prefix of the ordinary walk.
+The certificate supplies each recurrence and rules out an early period. -/
+theorem forwardSegment {n count : Nat} (forms : Nat → Form)
+    (enough : count ≤ 2 * cutoff (radicand n) + 2) (init : initial n = forms 1)
+    (step : ∀ i, 1 ≤ i → i < 1 + count → advance (radicand n).sqrt (forms i) = forms (i+1))
+    (continues : ∀ i, 1 ≤ i → i < 1 + count → ¬(i % 2 = 0 ∧ (forms i).q = 1)) :
+    ∃ tail, forward n = ((List.range' 1 count).map fun i => (⟨i, forms i⟩ : Visit)) ++ tail := by
+  unfold forward
+  rw [init]
+  exact segment count _ 1 enough (by omega) (by omega)
+where
+  segment (k fuel i : Nat) (space : k ≤ fuel) (lo : 1 ≤ i) (hi : i + k ≤ 1 + count) :
+      ∃ tail, walk (radicand n).sqrt fuel i (forms i) =
+        ((List.range' i k).map fun t => (⟨t, forms t⟩ : Visit)) ++ tail := by
+    induction k generalizing fuel i with
+    | zero => exact ⟨_, rfl⟩
+    | succ k ih =>
+      cases fuel with
+      | zero => omega
+      | succ fuel =>
+        obtain ⟨tail, rest⟩ := ih fuel (i+1) (by omega) (by omega) (by omega)
+        exact ⟨tail, by simp [walk, continues i lo (by omega), step i lo (by omega), List.range', rest]⟩
 
 end Return

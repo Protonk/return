@@ -272,4 +272,37 @@ theorem linearFactor {n : Nat} {p : Point} {word : List Tick} {e : Square} {hit 
           simp only [Nat.zero_add] at count
           exact ⟨0, p, rfl, test, by simpa [count] using word, by simpa [reverseSquare, init, count] using reversal⟩
 
+private theorem executeChecks {n fuel done : Nat} {e : Square} {f : Form} {hit : Symmetry}
+    (result : reverseChecks n (radicand n) (radicand n).sqrt fuel done f = .returned hit) :
+    ∃ ticks, hit.checks = done + ticks ∧ linear n (.back e done f) (List.replicate ticks .check) =
+      some (.finished e hit) := by
+  induction fuel generalizing done f with
+  | zero => contradiction
+  | succ k ih =>
+    rw [reverseChecks] at result
+    cases one : reverseStep n (radicand n) (radicand n).sqrt f with
+    | invalid => simp [one] at result
+    | more next =>
+      obtain ⟨c, count, path⟩ := ih (by simpa [one] using result)
+      exact ⟨c+1, by omega, by simpa [List.replicate_succ, linear, pay, Serial.check, one] using path⟩
+    | symmetry p pp q divisor =>
+      simp [one] at result
+      subst hit
+      exact ⟨1, rfl, by simp [List.replicate_succ, linear, pay, Serial.check, one]⟩
+
+/-- A completed ordinary reversal runs on the serial walker in exactly its
+reported number of checks, including its first and last comparisons. -/
+theorem payReversal {n fuel : Nat} {p : Point} {e : Square} {hit : Symmetry}
+    (square : p.visit.square? = some e) (result : reverseSquare n e fuel = .returned hit) :
+    linear n (.forward p) (List.replicate hit.checks .check) = some (.finished e hit) := by
+  cases init : inverseRoot? n e with
+  | none => simp [reverseSquare, init] at result
+  | some f =>
+    obtain ⟨c, hc, path⟩ := executeChecks (e := e) (by simpa [reverseSquare, init] using result)
+    simp only [Nat.zero_add] at hc
+    rw [hc]
+    cases c with
+    | zero => simp [linear] at path
+    | succ k => simpa [List.replicate_succ, linear, pay, square, init] using path
+
 end Return.Serial

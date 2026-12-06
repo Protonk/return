@@ -100,7 +100,7 @@ theorem selectRoute_spec {n budget : Nat} {p : Point} {choose : List View → Co
     next e hit eq => exact ⟨e, hit, eq, succeedsHere, size⟩
     next => contradiction
 
-private theorem followTicks {n : Nat} {choose : List View → Command} {s : Session}
+theorem followTicks {n : Nat} {choose : List View → Command} {s : Session}
     {word : List Tick} {c : Cursor} (path : linear n s.walker.active word = some c)
     (policy : ∀ (later : List View) t, word[later.length]? = some t →
       choose (later ++ s.views) = .pay t) :
