@@ -236,4 +236,12 @@ theorem oneExtraTick {M : Type u} (budget : Nat → Nat) (send : Nat → M) (con
       simpa [WinsFrom, WinsOn, play, handoff] using win
     simpa [WinsFrom, WinsOn, play, handoff] using oneExtraTickFrom budget odd (handoffVisit handoff) informed
 
+/-- Fix only the announced deadline. The same zero-bit controller covers
+every odd input for which even a privately chosen schedule can succeed. -/
+theorem adviceCeiling (time : Nat) :
+    ∃ rule : Controller Unit, ∀ n, n % 2 = 1 →
+      (∃ informed : List View → Command, WinsOn n time informed) → WinsOn n (time+1) (rule ()) := by
+  refine ⟨withoutAdvice (fun _ => time), fun n odd ⟨informed, win⟩ => ?_⟩
+  exact oneExtraTick (fun _ => time) (fun _ => ()) (fun _ => informed) odd win
+
 end Return.Serial

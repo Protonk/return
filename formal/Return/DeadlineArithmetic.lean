@@ -148,4 +148,39 @@ theorem threeReturns (j : Nat) (a : Attempt) :
   · exact fun i hi => more_sound (moreCert a ⟨i, by omega⟩) _ j
   · exact (lastCheck j a).1 _
 
+namespace Raw
+
+/-- Position zero holds F₁ on the outward leg and the initializer on a return. -/
+private def registers (rows : List Row) (first : Poly) (i : Nat) : PForm :=
+  let row := rows[i]?.getD default
+  ⟨if i = 0 then first else (rows[i-1]?.getD default).q, row.p, row.q⟩
+
+def outwardForm (h : Side) := registers (outward h) [1]
+def reverseForm (a : Attempt) := registers (backward a) (inverse a).root
+
+/-- Before any sieve, all 31 forms have positive denominators, the stated
+invariant and exact floor quotients. The first 30 give the next signed update. -/
+theorem outwardCertificate (h : Side) :
+    (∀ i : Fin 31, let f := outwardForm h i.val
+      Valid (inputPoly h) f ∧ lt [0] f.q = true ∧
+      FloorOK (add sqrtPoly f.p) f.q ((outward h)[i.val]?.getD default).quotient) ∧
+    (∀ i : Fin 30, ForwardOK sqrtPoly (outwardForm h i.val) (outwardForm h (i.val+1))
+      ((outward h)[i.val]?.getD default).quotient) := by cases h <;> decide +kernel
+
+/-- The inverse roots, every strict comparison before symmetry, and the
+proper-divisor guards also hold for the original polynomials in t = k - 1. -/
+theorem returnCertificate (a : Attempt) :
+    let n := inputPoly a.side
+    let inv := inverse a
+    let trace := backward a
+    let f := factor a
+    let endAt := checks a - 1
+    InverseOK n sqrtPoly inv.root (outwardForm a.side (a.index-1)) (reverseForm a 0)
+        inv.quotient inv.remainder ∧
+      (∀ i : Fin endAt, MoreOK n sqrtPoly (reverseForm a i.val) (reverseForm a (i.val+1))
+        (trace[i.val]?.getD default).quotient) ∧
+      HitOK n sqrtPoly (reverseForm a endAt) (trace[endAt]?.getD default).quotient
+        f.divisor f.cofactor f.halve := by cases a <;> decide +kernel
+
+end Raw
 end Return.DeadlineFamily

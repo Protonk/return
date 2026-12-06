@@ -235,8 +235,14 @@ import Return
 #print axioms Return.Serial.oneExtraTickFrom
 #check Return.Serial.oneExtraTick
 #print axioms Return.Serial.oneExtraTick
+#check Return.Serial.adviceCeiling
+#print axioms Return.Serial.adviceCeiling
 
 -- The three-row deadline certificate, checked on the actual arithmetic.
+#check Return.DeadlineFamily.Raw.outwardCertificate
+#print axioms Return.DeadlineFamily.Raw.outwardCertificate
+#check Return.DeadlineFamily.Raw.returnCertificate
+#print axioms Return.DeadlineFamily.Raw.returnCertificate
 #check Return.DeadlineFamily.forwardStep
 #print axioms Return.DeadlineFamily.forwardStep
 #check Return.DeadlineFamily.eligible
@@ -247,6 +253,8 @@ import Return
 #print axioms Return.DeadlineFamily.threeReturns
 #check Return.DeadlineFamily.ordinaryHandoff
 #print axioms Return.DeadlineFamily.ordinaryHandoff
+#check Return.DeadlineFamily.commonCutoff
+#print axioms Return.DeadlineFamily.commonCutoff
 #check Return.DeadlineFamily.publicAt
 #print axioms Return.DeadlineFamily.publicAt
 #check Return.DeadlineFamily.threeRows
@@ -273,3 +281,5 @@ import Return
 #print axioms Return.DeadlineFamily.leadingTen
 #check Return.DeadlineFamily.example101
 #print axioms Return.DeadlineFamily.example101
+#check Return.DeadlineFamily.squareRootGrid
+#print axioms Return.DeadlineFamily.squareRootGrid

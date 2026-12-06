@@ -4,7 +4,7 @@
 
 **One historical bit can still be necessary after any prescribed binary prefix.** Two odd composite completions share the integer square root, form index, square ordinal, and public square. On the first reverse check one completion returns 1 and the other gives a proper divisor. The bit $[Q_1=3]$ decides between them. [Prefix-extension game](PREFIX-EXTENSION.md) · [Parametric handoff theorem](formal/Return/PrefixGame.lean#L73)
 
-**One departure bit buys exactly one tick even when Dido knows turning will work.** At the same first square on 5,592,907 and 5,589,199, the optimal worst-case deadline falls from 12 ticks to 11. The bit $[Q_1>s]$ tells Dido whether to turn now or pass. On a separate seven-tick pair, saving the square gives her time to learn the answer by advancing twice. [The price of a deadline](DEADLINE.md) · [Exact optimal times](formal/Return/Deadline.lean#L180)
+**After every prescribed binary prefix, one departure bit buys exactly one tick even when Dido knows turning will work.** Two completions append $3h+360$ bits to an $h$-bit word and reach the same public first square. With eleven ticks, $[Q_1>s]$ tells Dido whether to turn now or advance twice. Twelve ticks suffice with zero bits. One extra tick is also the universal ceiling on the cost of discarding advice under this clock. [Prefix deadline and ceiling](PREFIX-DEADLINE.md) · [Original pair and seven-tick control](DEADLINE.md)
 
 **The same handoff costs two bits** on three histories with two shared root-15 squares. Every pair of histories disagrees about where to turn, and the low two bits of $Q_1$ distinguish all three. At an individual queue entry, one sign per distinct prime divisor of its key preserves the first match throughout the ordinary walk on odd squarefree inputs. [The three histories and six returns](TWO-BITS.md) · [First-match theorem](formal/Return/FirstMatch.lean#L60)
 
@@ -28,7 +28,9 @@ lake env lean Audit.lean
 lake env leanchecker -v Return
 ```
 
-The Python replay prints the first investigation, the pair at $u=109$, two completions of the binary prefix 101, all five candidate returns for the eleven-tick deadline, and the seven-tick checkpoint control. The standalone Lean and `Std` package proves the root-15 games, the prefix theorem for every leading-one word, and the deadline bounds for adaptive schedules. The audit prints principal statements and their axiom dependencies, beginning with the one-bit handoff. The checker replays the compiled modules in the kernel. [Audit.lean](formal/Audit.lean)
+The Python replay includes the three returns on the 372-bit deadline completions of **101**. The standalone Lean and `Std` package proves the root-15 games, both prefix theorems, and the deadline bounds for adaptive schedules. The audit prints principal statements and their axiom dependencies, beginning with the one-bit handoff. The checker replays the compiled modules in the kernel. [Audit.lean](formal/Audit.lean)
+
+With SymPy installed, run `python3 deadline_family_certificate.py 101` from the root to check the supplied polynomial certificate and print both inputs. Replace `101` with any binary word beginning in 1. The committed Lean witnesses can be regenerated with `python3 deadline_witnesses.py`. [Supplied checker](deadline_family_certificate.py) · [Witness generator](deadline_witnesses.py)
 
 ## Research program
 

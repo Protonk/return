@@ -4,41 +4,41 @@ import Return.Serial
 namespace Return.DeadlineFamily
 open Certificate Poly Serial
 
-private theorem cutoffGap {n s : Nat} (low : (8*s+1)*(8*s+1) ≤ 64*n)
-    (high : 64*n < (8*s+8)*(8*s+8)) (missing : ∀ r, r*r ≠ 8*s+4) :
-    cutoff n = (8*s+1).sqrt := by
+private theorem cutoffGap {n s : Nat} (low : (8*s)*(8*s) ≤ 64*n)
+    (high : 64*n < (8*s+8)*(8*s+8))
+    (missing : ∀ b, 1 ≤ b → b ≤ 7 → ∀ r, r*r ≠ 8*s+b) :
+    cutoff n = (8*s).sqrt := by
   let x := (64*n).sqrt
-  have left : 8*s+1 ≤ x := PrefixFamily.le_sqrt_of_square_le low
+  have left : 8*s ≤ x := PrefixFamily.le_sqrt_of_square_le low
   have right : x < 8*s+8 := PrefixFamily.sqrt_lt_of_lt_square high
   change x.sqrt = _
-  have lo := PrefixFamily.le_sqrt_of_square_le (Nat.le_trans (Nat.sqrt_le (8*s+1)) left)
+  have lo := PrefixFamily.le_sqrt_of_square_le (Nat.le_trans (Nat.sqrt_le (8*s)) left)
   apply Nat.le_antisymm _ lo
   apply Nat.le_of_not_lt
   intro bigger
-  have crosses := Nat.lt_of_not_ge (fun h : x.sqrt*x.sqrt ≤ 8*s+1 =>
+  have crosses := Nat.lt_of_not_ge (fun h : x.sqrt*x.sqrt ≤ 8*s =>
     (Nat.not_le_of_lt bigger) (PrefixFamily.le_sqrt_of_square_le h))
   have cap := Nat.sqrt_le x
-  have residues : ∀ r : Fin 8, r.val*r.val % 8 = 0 ∨ r.val*r.val % 8 = 1 ∨ r.val*r.val % 8 = 4 := by decide
-  have mods := residues ⟨x.sqrt%8, Nat.mod_lt _ (by decide)⟩
-  change (x.sqrt%8)*(x.sqrt%8)%8 = 0 ∨ _ at mods
-  simp only [← Nat.mul_mod] at mods
-  exact missing x.sqrt (by omega)
+  exact missing (x.sqrt*x.sqrt-8*s) (by omega) (by omega) x.sqrt (by omega)
 
-theorem commonCutoff (j : Nat) (h : Side) : cutoff (radicand (input j h)) = (8*s j+1).sqrt := by
-  let low := add (scale 8 sqrtPoly) [1]
+theorem commonCutoff (j : Nat) (h : Side) : cutoff (radicand (input j h)) = (8*s j).sqrt := by
+  let low := scale 8 sqrtPoly
   let high := add (scale 8 sqrtPoly) [8]
   have cert : le (mul low low) (scale 64 (inputPoly h)) = true ∧
       lt (scale 64 (inputPoly h)) (mul high high) = true := by cases h <;> decide +kernel
-  have miss : nonsquare 11 (add (scale 8 sqrtPoly) [4]) = true := by decide +kernel
+  let sieve := [11, 3, 37, 11, 3, 37, 37]
+  have miss : ∀ i : Fin 7, nonsquare (sieve[i.val]?.getD 0) (add low [i.val+1]) = true := by decide +kernel
   rw [radicand_eq]
-  exact cutoffGap (by simpa [s, input, low] using le_sound cert.1 j)
-    (by simpa [s, input, high] using lt_sound cert.2 j)
-    (fun r => by simpa [s] using nonsquare_sound miss j r)
+  refine cutoffGap (s := s j) (n := input j h) (by simpa [s, input, low] using le_sound cert.1 j)
+    (by simpa [s, input, high] using lt_sound cert.2 j) ?_
+  intro b lo hi r
+  have excluded := nonsquare_sound (miss ⟨b-1, by omega⟩) j r
+  simpa [low, s, show b-1+1=b by omega] using excluded
 
 theorem room (j : Nat) (h : Side) : 31 < 2 * cutoff (radicand (input j h)) + 2 := by
   rw [commonCutoff]
-  have bound := le_sound (by decide +kernel : le [256] (add (scale 8 sqrtPoly) [1]) = true) j
-  have cap : 16 ≤ (8 * s j + 1).sqrt :=
+  have bound := le_sound (by decide +kernel : le [256] (scale 8 sqrtPoly) = true) j
+  have cap : 16 ≤ (8 * s j).sqrt :=
     PrefixFamily.le_sqrt_of_square_le (by simpa [s] using bound)
   omega
 

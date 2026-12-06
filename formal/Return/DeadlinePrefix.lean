@@ -249,4 +249,20 @@ theorem example101 :
       6012273546923129720948750350722391225622321259216842213014061445158104230241411702420640448662773785072642694303 ∧
     (input 2113486 .first).log2 + 1 = 372 ∧ (input 2113486 .second).log2 + 1 = 372 := by decide +kernel
 
+/-- The strictly increasing quadratic used by the checker's binary search. -/
+theorem squareRootGrid (j : Nat) :
+    let a := shiftScale*slope*101343^2
+    let b := shiftScale*101343*(90+2*slope)
+    let c := 2364+shiftScale*(90+slope)
+    s j = (a*j+b)*j+c ∧ a+b < 2^144 ∧ c < 2^111 ∧ s j < s (j+1) := by
+  dsimp only
+  have coeff : eq sqrtPoly
+      [2364+shiftScale*(90+slope), shiftScale*101343*(90+2*slope), shiftScale*slope*101343^2] = true :=
+    by decide +kernel
+  have rising : lt sqrtPoly (compose sqrtPoly [1,1]) = true := by decide +kernel
+  have unit : eval j [1,1] = j+1 := by simp [eval, Nat.add_comm]
+  refine ⟨?_, by decide +kernel, by decide +kernel, by simpa only [s, eval_compose, unit] using lt_sound rising j⟩
+  have horner (a b c : Nat) : eval j [c,b,a] = (a*j+b)*j+c := by simp [eval]; ac_rfl
+  exact (eq_sound coeff j).trans (horner _ _ _)
+
 end Return.DeadlineFamily

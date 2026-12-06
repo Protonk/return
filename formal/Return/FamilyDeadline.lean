@@ -148,7 +148,7 @@ theorem registeredWins (j : Nat) (h : Side) : WinsOn (input j h) 11 (registered 
 
 theorem publicAt (j : Nat) (h : Side) :
     observe (input j h) (.forward (start j h)) = .forward
-      ⟨input j h >>> ((input j h).log2 + 1 - 10), s j, (8*s j+1).sqrt, 20, 1,
+      ⟨input j h >>> ((input j h).log2 + 1 - 10), s j, (8*s j).sqrt, 20, 1,
         (s j - 7, 9), some 3, ⟨[], []⟩⟩ := by
   simp only [observe, publicForm, start, commonCutoff]
   simp only [radicand_eq, inputSqrt, atTwenty, eligible j _ (by decide : 1 ≤ 20) (by decide : 20 ≤ 31)]

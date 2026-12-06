@@ -60,6 +60,16 @@ def compose : Poly → Poly → Poly
   | nil => rfl
   | cons a f ih => simp [compose, ih, eval]
 
+/-- Substitute t = m*j without changing the coefficient layout. -/
+def dilate (m : Nat) : Poly → Poly
+  | [] => []
+  | a :: f => a :: scale m (dilate m f)
+
+theorem eval_dilate (m j : Nat) (f : Poly) : eval j (dilate m f) = eval (m*j) f := by
+  induction f with
+  | nil => rfl
+  | cons a f ih => simp [dilate, eval, ih]; ac_rfl
+
 theorem le_sound {f g : Poly} (ok : le f g = true) (j : Nat) : eval j f ≤ eval j g := by
   induction f generalizing g with
   | nil => simp [eval]
