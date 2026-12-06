@@ -1,0 +1,6 @@
+name = "return"
+version = "0.1.0"
+defaultTargets = ["Return"]
+
+[[lean_lib]]
+name = "Return"
