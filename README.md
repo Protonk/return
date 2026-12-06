@@ -4,6 +4,8 @@
 
 **One historical bit can still be necessary after any prescribed binary prefix.** Two odd composite completions share the integer square root, form index, square ordinal, and public square. On the first reverse check one completion returns 1 and the other gives a proper divisor. The bit $[Q_1=3]$ decides between them. [Prefix-extension game](PREFIX-EXTENSION.md) · [Parametric handoff theorem](formal/Return/PrefixGame.lean#L73)
 
+**One departure bit buys exactly one tick even when Dido knows turning will work.** At the same first square on 5,592,907 and 5,589,199, the optimal worst-case deadline falls from 12 ticks to 11. The bit $[Q_1>s]$ tells Dido whether to turn now or pass. On a separate seven-tick pair, saving the square gives her time to learn the answer by advancing twice. [The price of a deadline](DEADLINE.md) · [Exact optimal times](formal/Return/Deadline.lean#L180)
+
 **The same handoff costs two bits** on three histories with two shared root-15 squares. Every pair of histories disagrees about where to turn, and the low two bits of $Q_1$ distinguish all three. At an individual queue entry, one sign per distinct prime divisor of its key preserves the first match throughout the ordinary walk on odd squarefree inputs. [The three histories and six returns](TWO-BITS.md) · [First-match theorem](formal/Return/FirstMatch.lean#L60)
 
 At 259, Shanks’s square form factorization algorithm encounters the coefficient 9 twice. The simpler of two published observers passes up both squares and still factors 259, five steps later. [The arithmetic, observation rules, and replay](FIRST-SQUARE.md)
@@ -26,7 +28,7 @@ lake env lean Audit.lean
 lake env leanchecker -v Return
 ```
 
-The Python replay prints the first investigation, the pair at $u=109$, and two completions of the binary prefix 101. The standalone Lean and `Std` package checks the root-15 games and the prefix theorem for every leading-one word. The audit prints principal statements and their axiom dependencies, beginning with the one-bit handoff. The checker replays the compiled modules in the kernel. [Audit.lean](formal/Audit.lean)
+The Python replay prints the first investigation, the pair at $u=109$, two completions of the binary prefix 101, all five candidate returns for the eleven-tick deadline, and the seven-tick checkpoint control. The standalone Lean and `Std` package proves the root-15 games, the prefix theorem for every leading-one word, and the deadline bounds for adaptive schedules. The audit prints principal statements and their axiom dependencies, beginning with the one-bit handoff. The checker replays the compiled modules in the kernel. [Audit.lean](formal/Audit.lean)
 
 ## Research program
 

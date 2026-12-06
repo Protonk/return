@@ -223,6 +223,61 @@ def prefix_extension_game():
         assert n >> extra == a
 
 
+def deadline_game():
+    print("\nAn eleven-tick allowance from the first square")
+    for n, q1, inverse_q, expected in (
+        (5_592_907, 4411, 3046, [(20, 11, 331), (30, 13, 331)]),
+        (5_589_199, 703, 1810, [(20, 12, 203), (22, 9, 11), (26, 10, 2233)]),
+    ):
+        d = radicand(n)
+        s, limit = isqrt(d), cutoff(d)
+        prefix = n >> (n.bit_length() - 10)
+        _, opening = next(forward(d))
+        bit = opening.q > s
+        assert (prefix, s, limit, opening.q) == (0b1010101010, 2364, 137, q1)
+        results = []
+        for event in squares(n):
+            if event.index > 20 + 11:
+                break
+            hit = reverse(n, event)
+            if not results:
+                assert (event.index, event.form.p, event.form.q, event.pairs, event.coefficients) == (
+                    20, 2357, 9, (), ())
+                assert hit.start == Form(3, 2363, inverse_q)
+                print(f"  N={n}, prefix={prefix:b}, s={s}, cutoff={limit}, queue=[], list=[],"
+                      f" Q1={opening.q}, bit={int(bit)}, reverse start={tuple(hit.start)}")
+            assert 1 < hit.divisor < n
+            advances = event.index - 20
+            results.append((event.index, hit.checks, hit.divisor))
+            print(f"    F{event.index} ({event.form.p}, {event.form.q}):"
+                  f" {advances} advances + {hit.checks} checks = {advances + hit.checks} ticks,"
+                  f" divisor {hit.divisor}")
+        assert results == expected
+        index, checks, _ = results[0 if bit else 1]
+        assert index - 20 + checks == 11
+
+
+def checkpoint_control():
+    print("\nSave F14, advance twice, and test whether F16 is a square")
+    for n, expected in ((48_297, (14, 4, 3, 6, 1)), (65_255, (16, 5, 5, 7, 0))):
+        events = squares(n)
+        saved = next(events)
+        assert (saved.index, saved.form.p, saved.form.q, saved.pairs) == (14, 236, 121, ())
+        index, form = next((i, f) for i, f in forward(radicand(n)) if i == saved.index + 2)
+        square = index % 2 == 0 and isqrt(form.q)**2 == form.q
+        turn = next(events) if square else saved
+        if square:
+            assert (turn.index, turn.form) == (index, form)
+        hit = reverse(n, turn)
+        assert 1 < hit.divisor < n
+        ticks = index - saved.index + hit.checks
+        restores = int(not square)
+        assert (turn.index, hit.checks, hit.divisor, ticks, restores) == expected
+        print(f"  N={n}, Q16={form.q}, square={square}, turn F{turn.index}:"
+              f" 2 advances + {hit.checks} checks = {ticks} ticks, divisor {hit.divisor},"
+              f" saves=1, restores={restores}")
+
+
 def main():
     n = 22_117_019
     square = next(squares(n))
@@ -250,6 +305,8 @@ def main():
     report_miss(*normalized_misses[0], normalized=True)
     handoff_game()
     prefix_extension_game()
+    deadline_game()
+    checkpoint_control()
 
 
 if __name__ == "__main__":
