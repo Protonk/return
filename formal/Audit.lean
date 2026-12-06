@@ -65,3 +65,13 @@ import Return
 #print axioms Return.PrimeKey.signsAt15
 #check Return.PrimeKey.afterFalseMatch
 #print axioms Return.PrimeKey.afterFalseMatch
+
+-- One F₁ message before either root-15 query.
+#check Return.TwoBit.twoBitHandoff
+#print axioms Return.TwoBit.twoBitHandoff
+#check Return.TwoBit.fixedLengthAtLeastTwo
+#print axioms Return.TwoBit.fixedLengthAtLeastTwo
+#check Return.TwoBit.sixReturns
+#print axioms Return.TwoBit.sixReturns
+#check Return.TwoBit.openingCoefficients
+#print axioms Return.TwoBit.openingCoefficients
