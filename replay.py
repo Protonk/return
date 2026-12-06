@@ -1,0 +1,218 @@
+"""Replay Gower & Wagstaff §§3.3–3.5 using only integer arithmetic."""
+
+from dataclasses import dataclass
+from math import isqrt
+from typing import NamedTuple
+
+
+class Form(NamedTuple):
+    prev_q: int
+    p: int
+    q: int
+
+
+def radicand(n):
+    return 2 * n if n % 4 == 1 else n
+
+
+def cutoff(d):
+    return isqrt(isqrt(64 * d))  # floor(2 sqrt(2 sqrt(D)))
+
+
+def forward(d):
+    """Yield F_1 through F_(B+2). The first execution of 2a has i = 0."""
+    s = isqrt(d)
+    form = Form(1, s, d - s * s)
+    yield 1, form
+    for index in range(2, 2 * cutoff(d) + 3):
+        prev_q, p, q = form
+        quotient = (s + p) // q
+        next_p = quotient * q - p
+        form = Form(q, next_p, prev_q + quotient * (p - next_p))
+        assert form.p**2 + form.prev_q * form.q == d
+        yield index, form
+
+
+def key(q):
+    return q if q % 2 else q // 2
+
+
+@dataclass(frozen=True)
+class Square:
+    index: int
+    form: Form
+    root: int
+    pairs: tuple
+    coefficients: tuple
+
+    def query(self):
+        return self.root, self.form.p % self.root
+
+
+def squares(n, normalized=False):
+    """Take snapshots before changing either record in response to this query."""
+    d = radicand(n)
+    limit = cutoff(d)
+    pairs, coefficients = [], []
+    for index, form in forward(d):
+        p, q = form.p, form.q
+        if index % 2 == 0:
+            root = isqrt(q)
+            if root**2 == q:
+                event = Square(index, form, root, tuple(pairs), tuple(coefficients))
+                yield event
+                if root == 1:
+                    return  # Each observer either turns or stops at a period match.
+                if event.query() in pairs:
+                    del pairs[:pairs.index(event.query()) + 1]
+
+        # Fi is now the departing form. These writes precede the test on F(i+1).
+        g = key(q)
+        if 2 * g <= limit:
+            pairs.append((g, p % g))
+            if normalized:
+                coefficients.append(g)
+        if not normalized and (q if q % 2 == 0 else 2 * q) < limit:
+            coefficients.append(q)  # §3.5 prints |c|, including for even c.
+
+
+class Return(NamedTuple):
+    start: Form
+    checks: int
+    p: int
+    next_p: int
+    q: int
+    divisor: int
+
+
+def reverse(n, event):
+    """Independent of both records. Recover each next Q by exact division."""
+    d = radicand(n)
+    s = isqrt(d)
+    p = s - (s - event.form.p) % event.root
+    prev_q = event.root
+    assert (d - p * p) % prev_q == 0
+    q = (d - p * p) // prev_q
+    start = Form(prev_q, p, q)
+    checks = 0
+    while True:
+        next_p = ((s + p) // q) * q - p
+        checks += 1
+        if next_p == p:
+            divisor = key(q)
+            assert n % divisor == 0
+            return Return(start, checks, p, next_p, q, divisor)
+        p = next_p
+        assert (d - p * p) % q == 0
+        q = (d - p * p) // q
+
+
+def search(upper, normalized=False):
+    """Common prefix of the two ordinary runs on each input, including its last query."""
+    inputs = queries = 0
+    misses = []
+    for n in range(3, upper + 1, 2):
+        if any(n % (k * k) == 0 for k in range(3, isqrt(n) + 1, 2)):
+            continue
+        inputs += 1
+        for event in squares(n, normalized):
+            queries += 1
+            divisor = reverse(n, event).divisor
+            exact_skips = event.query() in event.pairs
+            list_skips = event.root in event.coefficients
+            if not exact_skips and list_skips and 1 < divisor < n:
+                misses.append((n, event))
+            if not (exact_skips and list_skips) or event.root == 1:
+                break
+    return inputs, queries, misses
+
+
+def report_miss(n, turn, normalized=False):
+    """Print the history to the missed turn and follow the list to its own stop."""
+    limit = cutoff(radicand(n))
+    print(f"\nN={n}, L={limit}, missed turn at F{turn.index}")
+    for index, form in forward(radicand(n)):
+        if index == turn.index:
+            break
+        g = key(form.q)
+        if 2 * g <= limit:
+            print(f"  F{index}: P={form.p}, Q={form.q}, enqueue ({g}, {form.p % g})")
+
+    for event in squares(n, normalized):
+        result = reverse(n, event)
+        listed = event.root in event.coefficients
+        action = "skip" if listed else "turn"
+        if listed and event.root == 1:
+            action = "period stop"
+        print(f"  F{event.index} {tuple(event.form)}, query={event.query()}:")
+        if event.index <= turn.index:
+            exact = "skip and dequeue through match" if event.query() in event.pairs else "turn"
+            print(f"    queue={list(event.pairs)} -> {exact}")
+        print(f"    list={list(event.coefficients)} -> {action}")
+        print(f"    reverse G0={tuple(result.start)}, P'=P={result.p}, Q={result.q},"
+              f" d={result.divisor}, checks={result.checks}")
+        if not listed:
+            forward_cost = event.index - turn.index
+            delay = forward_cost + result.checks - reverse(n, turn).checks
+            print(f"  After the miss: {forward_cost} more forward + {result.checks} reverse,"
+                  f" net {delay:+d} steps. {n} = {result.divisor} * {n // result.divisor}.")
+            return
+        if event.root == 1:
+            print("  List stopped at the period match.")
+            return
+    print("  List exhausted the forward bound.")
+
+
+def handoff_game():
+    print("\nOne-bit handoff after reading F1. Query supplies only (P, Q).")
+    answers = {}
+    for n in (259, 403):
+        _, first = next(forward(radicand(n)))
+        assert first.q == 3
+        residue = first.p % 3
+        bit = residue - 1  # The two possible residues are 1 and 2.
+        answers[n] = {}
+        for event in squares(n):
+            if event.root != 3:
+                break
+            p, q = event.form.p, event.form.q
+            result = reverse(n, event)
+            worth = 1 < result.divisor < n
+            assert (p % isqrt(q) != 1 + bit) == worth
+            answers[n][p, q] = worth
+            print(f"  N={n}, retained bit={bit}, F{event.index}, query={(p, q)}:"
+                  f" d={result.divisor}, worth={worth}")
+    assert answers == {259: {(13, 9): False, (14, 9): True},
+                       403: {(14, 9): False, (13, 9): True}}
+
+
+def main():
+    n = 22_117_019
+    square = next(squares(n))
+    result = reverse(n, square)
+    assert (square.index, square.form, square.pairs, square.coefficients) == (
+        18, (6314, 1737, 3025), (), ())
+    assert result == ((55, 4652, 8653), 8, 4451, 4451, 4451, 4451)
+    assert result.divisor * 4969 == n
+    print(f"N={n}, F{square.index} {tuple(square.form)}, Q={square.form.q}={square.root}^2,"
+          f" queue=[], G0={tuple(result.start)}")
+    print(f"  After {result.checks} reverse checks: P'=P={result.p}, Q={result.q},"
+          f" {result.divisor} * {n // result.divisor} = {n}")
+
+    upper = 1000
+    inputs, queries, misses = search(upper)
+    print(f"\nLiteral §3.5 list, odd squarefree 3..{upper}: {inputs} inputs,"
+          f" {queries} common square queries, {len(misses)} proper turns missed.")
+    print("  Missed (N, form index):", [(n, event.index) for n, event in misses])
+    report_miss(*misses[0])
+    print("\nFirst miss with the queried key still in the exact queue:")
+    live = next((n, e) for n, e in misses if any(g == e.root for g, t in e.pairs))
+    report_miss(*live)
+    print("\nVariant retaining just the normalized §3.3 keys:")
+    _, _, normalized_misses = search(upper, normalized=True)
+    report_miss(*normalized_misses[0], normalized=True)
+    handoff_game()
+
+
+if __name__ == "__main__":
+    main()

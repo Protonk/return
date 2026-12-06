@@ -1,0 +1,19 @@
+> **When a square appears, what is the least that must have survived from the outward walk for Dido to know it is worth turning back?**
+
+At 259, Shanks’s square form factorization algorithm encounters the coefficient 9 twice. The first return gives 1. The second gives 7. The simpler of two published observers passes up both squares and still factors 259, five steps later. On a two-input version of the decision, one bit saved before either square appears is necessary and sufficient. [The arithmetic, observation rules, and replay](FIRST-SQUARE.md)
+
+SQUFOF walks the continued fraction of a square root using small integer coefficients. At a square it can take an inverse square root of the form and walk to a symmetry point. There, two consecutive middle coefficients agree and an end coefficient supplies a divisor. Short recurrences and modest working storage make this attractive for splitting small cofactors inside a larger factorization. [Shanks, pp. 2, 9–10](https://homes.cerias.purdue.edu/~ssw/shanks.pdf#page=9) · [Gower and Wagstaff, introduction](https://homes.cerias.purdue.edu/~ssw/squfof.pdf#page=1)
+
+## Research program
+
+1. **Find a procedure.** Begin with SQUFOF. Learn it well enough to execute it, recognize a good example, and explain why a practitioner would choose it.
+2. **Locate the decision that needs coordination.** Find a point where the arithmetic has produced enough information to continue *somehow*, but the person taking the next step needs to know something about how they got there. Identify the decision, who has the information, and when it can be lost.
+3. **Give the success and failure a Banach–Mazur shape.** Specify what the players can extend, which observations they can call, and what constitutes a win. Ask what can be forced after any legal prefix. Count how long the decisive continuation takes.
+4. **Follow the descent to crossed wires.** Find two legal histories that a proposed machine merges. Give it the same available continuation and exhibit the different answers it owes.
+5. **Walk back up to a finite memory bound.** Count the histories that must remain distinguishable. Build a machine that attains the count where possible. Say exactly what it can read again and what it would have to recompute.
+6. **Underpants gnomes.** Get lucky. Look for the additional mathematical fact that would let a result continue beyond a finite game, as happened in *There and Back Again*. Leave room for this step to fail.
+7. **Return to satisfiability.** Express the surviving problem in terms of information: which assignments remain possible, what a witness settles, and which observations distinguish continuations. Bring that formulation into contact with existing work on satisfiability.
+8. **Give Dido a landscape of methods.** Let her distinguish the cost of performing a procedure, the cost of finding a promising continuation, and the cost of checking what someone else hands her. Look for cases where those prices favor different methods.
+9. **Laugh uproariously** if two hundred dollars of directed compute teaches us more than an undirected assault on $P$ versus $NP$. The bitter lesson can step outside for a smoke.
+
+Run `python3 replay.py` here to reproduce the first investigation. The [sibling source notes](AGENTS.md) pin the local passages used by this project.
