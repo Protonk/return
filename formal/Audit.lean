@@ -41,3 +41,15 @@ import Return
 #print axioms Return.normalizedFirstMiss
 #check Return.normalized115
 #print axioms Return.normalized115
+
+-- The upper-half bit at an exact queue entry and at a live prime-key query.
+#check Return.PrimeKey.primeKeyCompression
+#print axioms Return.PrimeKey.primeKeyCompression
+#check Return.PrimeKey.squareModRadicand
+#print axioms Return.PrimeKey.squareModRadicand
+#check Return.PrimeKey.rootsEqualOrOpposite
+#print axioms Return.PrimeKey.rootsEqualOrOpposite
+#check Return.PrimeKey.primeSnapshotLookup
+#print axioms Return.PrimeKey.primeSnapshotLookup
+#check Return.PrimeKey.keyThreeBit
+#print axioms Return.PrimeKey.keyThreeBit

@@ -115,4 +115,13 @@ def reverseSquare (n : Nat) (e : Square) (fuel : Nat := 64) : Reversal :=
 def proper (n divisor : Nat) : Bool :=
   1 < divisor && divisor < n && n % divisor == 0
 
+theorem Visit.square?_spec {v : Visit} {e : Square} (tested : v.square? = some e) :
+    e.form = v.form ∧ e.form.q = e.root * e.root := by
+  simp [Visit.square?, guard] at tested
+  split at tested <;> simp [failure] at tested
+  split at tested <;> simp at tested
+  rename_i square
+  subst e
+  exact ⟨rfl, square.2.symm⟩
+
 end Return

@@ -34,7 +34,7 @@ def Records.depart (records : Records) (limit : Nat) (rule : ListRule) (f : Form
 def Square.lookupPair (e : Square) : Entry := (e.root, e.form.p % e.root)
 
 /-- A miss preserves the queue. A hit removes everything through its first match. -/
-def consume (queue : List Entry) (wanted : Entry) : List Entry :=
+def consume {α : Type u} [BEq α] (queue : List α) (wanted : α) : List α :=
   match queue.dropWhile (· != wanted) with
   | [] => queue
   | _ :: suffix => suffix
@@ -64,7 +64,7 @@ inductive Action where
   | turn | skip | period
   deriving Repr, DecidableEq
 
-private def onLookup (hit : Bool) (r : Nat) : Action :=
+def onLookup (hit : Bool) (r : Nat) : Action :=
   if hit then (if r = 1 then .period else .skip) else .turn
 
 def Snapshot.queueAction (s : Snapshot) : Action :=
@@ -72,5 +72,50 @@ def Snapshot.queueAction (s : Snapshot) : Action :=
 
 def Snapshot.listAction (s : Snapshot) : Action :=
   onLookup (s.records.coefficients.contains s.square.root) s.square.root
+
+private theorem consume_subset (queue : List Entry) (wanted : Entry) : consume queue wanted ⊆ queue := by
+  unfold consume
+  split
+  · exact List.Subset.refl _
+  · rename_i head tail cut
+    intro entry h
+    apply List.dropWhile_subset (· != wanted)
+    rw [cut]
+    exact List.mem_cons_of_mem head h
+
+/-- Trace a square to its eligibility test and each live queue entry to an
+actual departure. This includes entries surviving deletion through a match. -/
+theorem snapshotSources {n : Nat} {rule : ListRule} {s : Snapshot} (seen : s ∈ snapshots n rule) :
+    (∃ v ∈ forward n, v.square? = some s.square) ∧
+    ∀ a ∈ s.records.queue, ∃ v ∈ forward n, queueEntry? (cutoff (radicand n)) v.form = some a := by
+  exact scan (List.Subset.refl _) (by simp) seen
+where
+  scan {visits : List Visit} {ordinal : Nat} {records : Records} (within : visits ⊆ forward n)
+      (prior : ∀ a ∈ records.queue, ∃ v ∈ forward n, queueEntry? (cutoff (radicand n)) v.form = some a)
+      (found : s ∈ collect (cutoff (radicand n)) rule visits ordinal records) :
+      (∃ v ∈ forward n, v.square? = some s.square) ∧
+      ∀ a ∈ s.records.queue, ∃ v ∈ forward n, queueEntry? (cutoff (radicand n)) v.form = some a := by
+    induction visits generalizing ordinal records with
+    | nil => simp [collect] at found
+    | cons v rest ih =>
+      have here := within List.mem_cons_self
+      have later : rest ⊆ forward n := fun _ h => within (List.mem_cons_of_mem v h)
+      have depart (before : Records) (old : ∀ a ∈ before.queue,
+          ∃ w ∈ forward n, queueEntry? (cutoff (radicand n)) w.form = some a) :
+          ∀ a ∈ (before.depart (cutoff (radicand n)) rule v.form).queue,
+            ∃ w ∈ forward n, queueEntry? (cutoff (radicand n)) w.form = some a := by
+        intro a live
+        rcases List.mem_append.mp live with carried | written
+        · exact old a carried
+        · exact ⟨v, here, Option.mem_toList.mp written⟩
+      simp only [collect] at found
+      split at found
+      · exact ih later (depart records prior) found
+      · rename_i e tested
+        rcases List.mem_cons.mp found with rfl | next
+        · exact ⟨⟨v, here, tested⟩, prior⟩
+        · apply ih later _ next
+          apply depart
+          exact fun a h => prior a (consume_subset _ _ h)
 
 end Return
