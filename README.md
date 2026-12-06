@@ -2,9 +2,13 @@
 
 **One bit after the first form is necessary and sufficient** on the private inputs 259 and 403. Dido receives only that message and $(P,Q)$ at the driver’s choice of the first or second square. Save the residue of $P_1$ modulo 3 and turn when the queried residue differs. Every correct sender must distinguish the two histories because reversing at the same public $(14,9)$ returns 7 at 259 and 1 at 403. [Handoff.oneBitHandoff](formal/Return/Handoff.lean#L53) · [The four square returns](formal/Return/Handoff.lean#L73)
 
+**The same handoff costs two bits** on three histories with two shared root-15 squares. Every pair of histories disagrees about where to turn, and the low two bits of $Q_1$ distinguish all three. At an individual queue entry, one sign per distinct prime divisor of its key preserves the first match throughout the ordinary walk on odd squarefree inputs. [The three histories and six returns](TWO-BITS.md) · [First-match theorem](formal/Return/FirstMatch.lean#L60)
+
 At 259, Shanks’s square form factorization algorithm encounters the coefficient 9 twice. The simpler of two published observers passes up both squares and still factors 259, five steps later. [The arithmetic, observation rules, and replay](FIRST-SQUARE.md)
 
 At every odd prime queue key, one bit records which half contains the departure residue. Comparing that bit at a square recovers the exact residue match. At the composite key 15, the same comparison skips a square that returns 103. [Prime-key proof and the walk at 25,853](FIRST-SQUARE.md#one-bit-per-residue-at-a-prime-key)
+
+Let each receiver resume after a unit return at 25,853. The exact queue, trying every square, and keeping the upper-half bit take 57, 75, and 112 ticks respectively to find 103. [The checkpoint game and its costs](TWO-BITS.md#resume-after-a-unit-return)
 
 SQUFOF walks the continued fraction of a square root using small integer coefficients. At a square it can take an inverse square root of the form and walk to a symmetry point. There, two consecutive middle coefficients agree and an end coefficient supplies a divisor. Short recurrences and modest working storage make this attractive for splitting small cofactors inside a larger factorization. [Shanks, pp. 2, 9–10](https://homes.cerias.purdue.edu/~ssw/shanks.pdf#page=9) · [Gower and Wagstaff, introduction](https://homes.cerias.purdue.edu/~ssw/squfof.pdf#page=1)
 
@@ -20,7 +24,7 @@ lake env lean Audit.lean
 lake env leanchecker -v Return
 ```
 
-The standalone package uses Lean and `Std`. The audit prints each principal statement and its axiom dependencies, beginning with the handoff. The checker replays the compiled modules in the kernel. [Audit.lean](formal/Audit.lean)
+The Python replay prints the first investigation. The standalone Lean and `Std` package also certifies the root-15 games. The audit prints principal statements and their axiom dependencies, beginning with the one-bit handoff. The checker replays the compiled modules in the kernel. [Audit.lean](formal/Audit.lean)
 
 ## Research program
 
