@@ -135,3 +135,35 @@ import Return
 #print axioms Return.inverseRootAtS
 #check Return.reverseSquareFirstCheck
 #print axioms Return.reverseSquareFirstCheck
+
+-- All parameters, with reachability and records on the ordinary exact walk.
+#check Return.PrefixFamily.oneBitHandoff
+#print axioms Return.PrefixFamily.oneBitHandoff
+#check Return.PrefixFamily.fixedLengthPositive
+#print axioms Return.PrefixFamily.fixedLengthPositive
+#check Return.PrefixFamily.oddComposites
+#print axioms Return.PrefixFamily.oddComposites
+#check Return.PrefixFamily.radicand_eq
+#print axioms Return.PrefixFamily.radicand_eq
+#check Return.PrefixFamily.inputSqrt
+#print axioms Return.PrefixFamily.inputSqrt
+#check Return.PrefixFamily.opening
+#print axioms Return.PrefixFamily.opening
+#check Return.PrefixFamily.firstFour
+#print axioms Return.PrefixFamily.firstFour
+#check Return.PrefixFamily.secondCoefficients
+#print axioms Return.PrefixFamily.secondCoefficients
+#check Return.PrefixFamily.firstEligible
+#print axioms Return.PrefixFamily.firstEligible
+#check Return.PrefixFamily.firstExactSquare
+#print axioms Return.PrefixFamily.firstExactSquare
+#check Return.PrefixFamily.squareReturn
+#print axioms Return.PrefixFamily.squareReturn
+#check Return.PrefixFamily.firstOutcome
+#print axioms Return.PrefixFamily.firstOutcome
+#check Return.PrefixFamily.publicInputGcd
+#print axioms Return.PrefixFamily.publicInputGcd
+#check Return.PrefixFamily.publicInputControl
+#print axioms Return.PrefixFamily.publicInputControl
+#check Return.PrefixFamily.ordinaryQueueKeys
+#print axioms Return.PrefixFamily.ordinaryQueueKeys
