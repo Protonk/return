@@ -93,7 +93,7 @@ inductive Reversal where
 
 inductive ReverseStep where
   | more (next : Form)
-  | symmetry (p q divisor : Nat)
+  | symmetry (p nextP q divisor : Nat)
   | invalid
   deriving Repr, DecidableEq
 
@@ -102,7 +102,7 @@ def reverseStep (n d s : Nat) (f : Form) : ReverseStep :=
   let nextP := ((s + f.p) / f.q) * f.q - f.p
   if nextP = f.p then
     let divisor := key f.q
-    if divisor != 0 && n % divisor == 0 then .symmetry f.p f.q divisor else .invalid
+    if divisor != 0 && n % divisor == 0 then .symmetry f.p nextP f.q divisor else .invalid
   else
     match completeForm? d f.q nextP with
     | some next => .more next
@@ -113,7 +113,7 @@ def reverseChecks (n d s : Nat) : Nat → Nat → Form → Reversal
   | fuel + 1, done, f =>
     match reverseStep n d s f with
     | .more next => reverseChecks n d s fuel (done + 1) next
-    | .symmetry p q div => .returned ⟨done + 1, p, p, q, div⟩
+    | .symmetry p nextP q div => .returned ⟨done + 1, p, nextP, q, div⟩
     | .invalid => .invalid
 
 /-- Each unit of fuel permits one equality check, including the successful one.

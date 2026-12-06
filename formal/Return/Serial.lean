@@ -40,7 +40,7 @@ inductive Cursor where
 private def check (n : Nat) (source : Square) (done : Nat) (f : Form) : Cursor :=
   match reverseStep n (radicand n) (radicand n).sqrt f with
   | .more next => .back source (done + 1) next
-  | .symmetry p q d => .finished source ⟨done + 1, p, p, q, d⟩
+  | .symmetry p nextP q d => .finished source ⟨done + 1, p, nextP, q, d⟩
   | .invalid => .invalid
 
 /-- Entering reverse and performing check one are one paid operation. -/
@@ -234,7 +234,7 @@ private theorem backPath {n : Nat} {origin e : Square} {done : Nat} {f : Form}
         refine ⟨source, by simpa [List.replicate_succ] using congrArg (Tick.check :: ·) tail,
           by simp; omega, ?_⟩
         simpa [reverseChecks, one] using result
-      | symmetry p q div =>
+      | symmetry p nextP q div =>
         obtain ⟨rfl, source, rfl⟩ := finishedLinear (by simpa [Serial.check, one] using ends)
         exact ⟨source, rfl, rfl, by simp [reverseChecks, one]⟩
       | invalid => exact False.elim (invalidLinear (by simpa [Serial.check, one] using ends))
