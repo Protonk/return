@@ -1,5 +1,7 @@
 # Working in return
 
+Make most changes directly on `main`, building on the work already there. Use a branch for conceptual changes. Push local commits regularly to keep the GitHub remote up to date.
+
 Keep code, experiments, notes, and commits in this repository. The sibling checkouts are frozen sources. Read the cited blobs by revision from this directory.
 
 | Directory | Pinned commit | Passage |
