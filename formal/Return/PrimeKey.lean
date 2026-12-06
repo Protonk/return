@@ -104,11 +104,24 @@ theorem primeKeyCompression {d limit t : Nat} {f : Form} {e : Square}
   have squareDiv : e.root ∣ e.form.q := square ▸ Nat.dvd_mul_right _ _
   exact (squareModRadicand before divides).trans (squareModRadicand atSquare squareDiv).symm
 
+/-- One bit is fixed by this departure before the choice of any later
+square of root r. The same comparison works for every such square. -/
+theorem committedPrimeBit {d limit r t : Nat} {f : Form} (prime : IsPrime r)
+    (before : f.Invariant d) (written : queueEntry? limit f = some (r, t)) :
+    ∃ bit : Bool, bitEntry? limit f = some (r, bit) ∧
+      ∀ e : Square, e.root = r → e.form.Invariant d → e.form.q = r * r →
+        (bit = upperHalf r e.lookupPair.2 ↔ t = e.lookupPair.2) := by
+  refine ⟨upperHalf r t, ?_, ?_⟩
+  · simp [bitEntry?, written, compress]
+  · intro e root atSquare square
+    subst r
+    exact primeKeyCompression prime before written atSquare square
+
 /-- On a valid walk, projecting every entry of the live exact queue preserves
 its lookup at any prime square root. Other entries may have composite keys. -/
-theorem primeSnapshotLookup {n : Nat} {s : Snapshot}
+theorem primeSnapshotLookup {n : Nat} {rule : ListRule} {s : Snapshot}
     (valid : ∀ v ∈ forward n, v.form.Invariant (radicand n))
-    (seen : s ∈ snapshots n) (prime : IsPrime s.square.root) :
+    (seen : s ∈ snapshots n rule) (prime : IsPrime s.square.root) :
     bitLookup (s.records.queue.map compress) s.square.lookupPair = s.queueAction := by
   obtain ⟨⟨v, hv, tested⟩, sources⟩ := snapshotSources seen
   obtain ⟨form, square⟩ := Visit.square?_spec tested

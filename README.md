@@ -4,6 +4,8 @@
 
 At 259, Shanks’s square form factorization algorithm encounters the coefficient 9 twice. The simpler of two published observers passes up both squares and still factors 259, five steps later. [The arithmetic, observation rules, and replay](FIRST-SQUARE.md)
 
+At every odd prime queue key, one bit records which half contains the departure residue. Comparing that bit at a square recovers the exact residue match. At the composite key 15, the same comparison skips a square that returns 103. [Prime-key proof and the walk at 25,853](FIRST-SQUARE.md#one-bit-per-residue-at-a-prime-key)
+
 SQUFOF walks the continued fraction of a square root using small integer coefficients. At a square it can take an inverse square root of the form and walk to a symmetry point. There, two consecutive middle coefficients agree and an end coefficient supplies a divisor. Short recurrences and modest working storage make this attractive for splitting small cofactors inside a larger factorization. [Shanks, pp. 2, 9–10](https://homes.cerias.purdue.edu/~ssw/shanks.pdf#page=9) · [Gower and Wagstaff, introduction](https://homes.cerias.purdue.edu/~ssw/squfof.pdf#page=1)
 
 ## Reproduce the first investigation

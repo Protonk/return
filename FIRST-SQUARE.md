@@ -39,6 +39,21 @@ Give Dido the form index, square ordinal, $(P,Q)$, literal list, and exact queue
 
 The queried residue is $23\bmod3=2$ in both runs. At 341 the earlier 2 matches. At 583 the earlier 1 gives a miss. Saving this distinction at the departure with key 3 gives the correct decision on both inputs, and every correct deterministic decoder needs the two messages to differ. The literal list elects to turn on both because 3 is absent from $[6]$. [Clocked.earlierDeparture](formal/Return/Clocked.lean#L54) · [Clocked.firstSquarePair](formal/Return/Clocked.lean#L33) · [Clocked.clockedHandoff](formal/Return/Clocked.lean#L68)
 
+## One bit per residue at a prime key
+
+Keep the queue keys and their order. When a departure writes $(r,t)$, save the bit $[2t>r]$ alongside $r$. At a later square with root $r$, compare it with $[2u>r]$ for $u=P\bmod r$. For every odd prime key these bits agree exactly when the residues agree. The sender commits the bit before the choice of square. At $r=3$ this is the bit sent in the original handoff. [committedPrimeBit](formal/Return/PrimeKey.lean#L109) · [keyThreeBit](formal/Return/PrimeKey.lean#L26)
+
+The key $r$ divides the departing coefficient $Q$, including when $Q$ is even and the key is $Q/2$. It also divides the square coefficient $r^2$. Reducing $P^2+\widehat Q Q=D$ at each form gives $t^2\equiv D\equiv u^2\pmod r$. A prime dividing the difference of the squares divides one of its two factors. For reduced residues this gives $t=u$ or $t+u=r$. Distinct residues in the second case lie on opposite sides of $r/2$. At a prime root on a valid walk, replacing the residues in the live exact queue by their bits therefore preserves the lookup. [squareModRadicand](formal/Return/PrimeKey.lean#L79) · [rootsEqualOrOpposite](formal/Return/PrimeKey.lean#L52) · [primeSnapshotLookup](formal/Return/PrimeKey.lean#L122)
+
+At **$N=25{,}853$**, departure $F_{26}=(394,214,15)$ writes $(15,4)$. At $F_{38}=(193,91,225)$ the query is $(15,1)$ and the exact queue still holds just $(15,4)$. Both residues are in the lower half and both square to 1 modulo 15. They agree modulo 3, while $4\equiv-1\pmod5$. That difference produces an exact queue miss. [departure25853](formal/Return/CompositeKey.lean#L30) · [signsAt15](formal/Return/CompositeKey.lean#L50)
+
+| Receiver at $F_{38}$ | Decision | Return on its first turn |
+| --- | --- | --- |
+| Exact queue | Turn | On check 20, $P'=P=206$ and $Q=103$, giving $25{,}853=103\cdot251$. |
+| Upper-half bit per entry | Skip | After 16 more advances, turn at $F_{54}$. On check 26, $P'=P=227$ and $Q=1$, giving 1. |
+
+The bit walker consumes through its own first matching entry on each skip. The two runs certify a false match for this particular bit. A two-bit lower bound for arbitrary encoders in this observation model remains open. [compositeFalseMatch](formal/Return/CompositeKey.lean#L39) · [afterFalseMatch](formal/Return/CompositeKey.lean#L59)
+
 ## What the walks returned
 
 For $N=22{,}117{,}019$, $F_{18}=(6314,1737,3025)$ has $3025=55^2$ and an empty queue. The reduced inverse square root is $(55,4652,8653)$. On reverse check 8, $P'=P=4451$ and $Q=4451$, giving $4451\cdot4969=N$. [calibration](formal/Return/Examples.lean#L49) · [Gower and Wagstaff, §3.4, Tables 1–2](https://homes.cerias.purdue.edu/~ssw/squfof.pdf#page=13)

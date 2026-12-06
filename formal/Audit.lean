@@ -43,6 +43,8 @@ import Return
 #print axioms Return.normalized115
 
 -- The upper-half bit at an exact queue entry and at a live prime-key query.
+#check Return.PrimeKey.committedPrimeBit
+#print axioms Return.PrimeKey.committedPrimeBit
 #check Return.PrimeKey.primeKeyCompression
 #print axioms Return.PrimeKey.primeKeyCompression
 #check Return.PrimeKey.squareModRadicand
@@ -53,3 +55,13 @@ import Return
 #print axioms Return.PrimeKey.primeSnapshotLookup
 #check Return.PrimeKey.keyThreeBit
 #print axioms Return.PrimeKey.keyThreeBit
+
+-- The key-15 collision and the two observers' actual stops.
+#check Return.PrimeKey.departure25853
+#print axioms Return.PrimeKey.departure25853
+#check Return.PrimeKey.compositeFalseMatch
+#print axioms Return.PrimeKey.compositeFalseMatch
+#check Return.PrimeKey.signsAt15
+#print axioms Return.PrimeKey.signsAt15
+#check Return.PrimeKey.afterFalseMatch
+#print axioms Return.PrimeKey.afterFalseMatch
