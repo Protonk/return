@@ -93,7 +93,15 @@ theorem ordinalNeedsNoHistory (h : History) :
     rw [oneBitHandoff.fourSquareReturns.{0}]
     cases h <;> cases o <;> decide +kernel
 
-theorem initialForms : initial 259 = ⟨1, 16, 3⟩ ∧ initial 403 = ⟨1, 20, 3⟩ := by
+theorem fixedLengthPositive {width : Nat} (send : History → BitVec width)
+    (decode : BitVec width → Query → Bool) (correct : Correct send decode) : 0 < width := by
+  cases width with
+  | zero => exact False.elim (oneBitHandoff.2 send decode correct (Subsingleton.elim _ _))
+  | succ w => exact Nat.zero_lt_succ w
+
+theorem initialForms :
+    initial 259 = ⟨1, 16, 3⟩ ∧ initial 403 = ⟨1, 20, 3⟩ ∧
+    sendBit .n259 = false ∧ sendBit .n403 = true := by
   decide +kernel
 
 end Return.Handoff

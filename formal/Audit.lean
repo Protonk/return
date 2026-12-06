@@ -1,8 +1,43 @@
 import Return
 
+-- The handoff, its four arithmetic witnesses and the timing control.
 #check Return.Handoff.oneBitHandoff
 #print axioms Return.Handoff.oneBitHandoff
 #check Return.Handoff.oneBitHandoff.fourSquareReturns
 #print axioms Return.Handoff.oneBitHandoff.fourSquareReturns
 #check Return.Handoff.ordinalNeedsNoHistory
 #print axioms Return.Handoff.ordinalNeedsNoHistory
+#check Return.Handoff.fixedLengthPositive
+#print axioms Return.Handoff.fixedLengthPositive
+#check Return.Handoff.initialForms
+#print axioms Return.Handoff.initialForms
+
+-- The common observation at F₄.
+#check Return.Clocked.clockedHandoff
+#print axioms Return.Clocked.clockedHandoff
+#check Return.Clocked.firstSquarePair
+#print axioms Return.Clocked.firstSquarePair
+#check Return.Clocked.sameObservation
+#print axioms Return.Clocked.sameObservation
+#check Return.Clocked.earlierDeparture
+#print axioms Return.Clocked.earlierDeparture
+
+-- Policy stops, elapsed steps and the published calibration.
+#check Return.records259
+#print axioms Return.records259
+#check Return.delay259
+#print axioms Return.delay259
+#check Return.records671
+#print axioms Return.records671
+#check Return.delay671
+#print axioms Return.delay671
+#check Return.calibration
+#print axioms Return.calibration
+
+-- Bounded common-prefix census.
+#check Return.literalCensus
+#print axioms Return.literalCensus
+#check Return.normalizedFirstMiss
+#print axioms Return.normalizedFirstMiss
+#check Return.normalized115
+#print axioms Return.normalized115
