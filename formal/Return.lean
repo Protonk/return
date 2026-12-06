@@ -5,3 +5,5 @@ import Return.Census
 import Return.PrimeKey
 import Return.CompositeKey
 import Return.TwoBit
+import Return.Marked
+import Return.Resume

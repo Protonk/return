@@ -75,3 +75,21 @@ import Return
 #print axioms Return.TwoBit.sixReturns
 #check Return.TwoBit.openingCoefficients
 #print axioms Return.TwoBit.openingCoefficients
+
+-- The private mark changes the identification obligation at four shared queries.
+#check Return.Marked.liveAt59
+#print axioms Return.Marked.liveAt59
+#check Return.Marked.fourTests
+#print axioms Return.Marked.fourTests
+#check Return.Marked.identifyMarked
+#print axioms Return.Marked.identifyMarked
+#check Return.Marked.turnNeedsNoBits
+#print axioms Return.Marked.turnNeedsNoBits
+#check Return.Marked.fourMessages
+#print axioms Return.Marked.fourMessages
+
+-- Save the forward position and continue after a completed unit return.
+#check Return.Resume.checkpointRace
+#print axioms Return.Resume.checkpointRace
+#check Return.Resume.imperfectMemoryCost
+#print axioms Return.Resume.imperfectMemoryCost
