@@ -1,8 +1,24 @@
 > **When a square appears, what is the least that must have survived from the outward walk for Dido to know it is worth turning back?**
 
-At 259, Shanks’s square form factorization algorithm encounters the coefficient 9 twice. The first return gives 1. The second gives 7. The simpler of two published observers passes up both squares and still factors 259, five steps later. On a two-input version of the decision, one bit saved before either square appears is necessary and sufficient. [The arithmetic, observation rules, and replay](FIRST-SQUARE.md)
+**One bit after the first form is necessary and sufficient** on the private inputs 259 and 403. Dido receives only that message and $(P,Q)$ at the driver’s choice of the first or second square. Save the residue of $P_1$ modulo 3 and turn when the queried residue differs. Every correct sender must distinguish the two histories because reversing at the same public $(14,9)$ returns 7 at 259 and 1 at 403. [Handoff.oneBitHandoff](formal/Return/Handoff.lean#L53) · [The four square returns](formal/Return/Handoff.lean#L73)
+
+At 259, Shanks’s square form factorization algorithm encounters the coefficient 9 twice. The simpler of two published observers passes up both squares and still factors 259, five steps later. [The arithmetic, observation rules, and replay](FIRST-SQUARE.md)
 
 SQUFOF walks the continued fraction of a square root using small integer coefficients. At a square it can take an inverse square root of the form and walk to a symmetry point. There, two consecutive middle coefficients agree and an end coefficient supplies a divisor. Short recurrences and modest working storage make this attractive for splitting small cofactors inside a larger factorization. [Shanks, pp. 2, 9–10](https://homes.cerias.purdue.edu/~ssw/shanks.pdf#page=9) · [Gower and Wagstaff, introduction](https://homes.cerias.purdue.edu/~ssw/squfof.pdf#page=1)
+
+## Reproduce the first investigation
+
+Run from the repository root with Python 3.8 or later and the pinned Lean 4.33.1 toolchain.
+
+```sh
+python3 replay.py
+cd formal
+lake build
+lake env lean Audit.lean
+lake env leanchecker -v Return
+```
+
+The standalone package uses Lean and `Std`. The audit prints each principal statement and its axiom dependencies, beginning with the handoff. The checker replays the compiled modules in the kernel. [Audit.lean](formal/Audit.lean)
 
 ## Research program
 
@@ -16,4 +32,4 @@ SQUFOF walks the continued fraction of a square root using small integer coeffic
 8. **Give Dido a landscape of methods.** Let her distinguish the cost of performing a procedure, the cost of finding a promising continuation, and the cost of checking what someone else hands her. Look for cases where those prices favor different methods.
 9. **Laugh uproariously** if two hundred dollars of directed compute teaches us more than an undirected assault on $P$ versus $NP$. The bitter lesson can step outside for a smoke.
 
-Run `python3 replay.py` here to reproduce the first investigation. The [sibling source notes](AGENTS.md) pin the local passages used by this project.
+The sibling source notes pin the local passages used by this project. [AGENTS.md](AGENTS.md)
