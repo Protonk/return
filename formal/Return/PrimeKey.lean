@@ -28,7 +28,7 @@ theorem keyThreeBit (f : Form) : upperHalf 3 (f.p % 3) = Handoff.residueBit f :=
   simp only [decide_eq_decide]
   constructor <;> intro h <;> omega
 
-private theorem IsPrime.dvd_mul {r a b : Nat} (prime : IsPrime r) (h : r ∣ a * b) :
+theorem IsPrime.dvd_mul {r a b : Nat} (prime : IsPrime r) (h : r ∣ a * b) :
     r ∣ a ∨ r ∣ b := by
   rcases prime.2 _ (Nat.gcd_dvd_left r a) with coprime | whole
   · exact .inr (Nat.Coprime.dvd_of_dvd_mul_left coprime h)
@@ -70,7 +70,7 @@ theorem halfEqIff {r t u : Nat} (prime : IsPrime r) (ht : t < r) (hu : u < r)
   · rintro rfl
     rfl
 
-private theorem key_dvd (q : Nat) : key q ∣ q := by
+theorem key_dvd (q : Nat) : key q ∣ q := by
   unfold key
   split
   · exact ⟨2, by omega⟩

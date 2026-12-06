@@ -33,11 +33,14 @@ def Records.depart (records : Records) (limit : Nat) (rule : ListRule) (f : Form
 
 def Square.lookupPair (e : Square) : Entry := (e.root, e.form.p % e.root)
 
+def consumeBy {α : Type u} (queue : List α) (isMatch : α → Bool) : List α :=
+  match queue.dropWhile (fun a => !isMatch a) with
+  | [] => queue
+  | _ :: tail => tail
+
 /-- A miss preserves the queue. A hit removes everything through its first match. -/
 def consume {α : Type u} [BEq α] (queue : List α) (wanted : α) : List α :=
-  match queue.dropWhile (· != wanted) with
-  | [] => queue
-  | _ :: suffix => suffix
+  consumeBy queue (· == wanted)
 
 structure Snapshot where
   square : Square
@@ -45,20 +48,20 @@ structure Snapshot where
   records : Records
   deriving Repr, DecidableEq
 
-private def collect (limit : Nat) (rule : ListRule) : List Visit → Nat → Records → List Snapshot
+def collectSnapshots (limit : Nat) (rule : ListRule) : List Visit → Nat → Records → List Snapshot
   | [], _, _ => []
   | v :: rest, ordinal, records =>
     match v.square? with
-    | none => collect limit rule rest ordinal (records.depart limit rule v.form)
+    | none => collectSnapshots limit rule rest ordinal (records.depart limit rule v.form)
     | some e =>
       let after := { records with queue := consume records.queue e.lookupPair }
       ⟨e, ordinal, records⟩ ::
-        collect limit rule rest (ordinal + 1) (after.depart limit rule v.form)
+        collectSnapshots limit rule rest (ordinal + 1) (after.depart limit rule v.form)
 
 /-- Snapshot on arrival, then consume the match, then record the departing
 form. Each observer below selects its own stopping point on this sequence. -/
 def snapshots (n : Nat) (rule : ListRule := .literal) : List Snapshot :=
-  collect (cutoff (radicand n)) rule (forward n) 1 ⟨[], []⟩
+  collectSnapshots (cutoff (radicand n)) rule (forward n) 1 ⟨[], []⟩
 
 inductive Action where
   | turn | skip | period
@@ -73,13 +76,13 @@ def Snapshot.queueAction (s : Snapshot) : Action :=
 def Snapshot.listAction (s : Snapshot) : Action :=
   onLookup (s.records.coefficients.contains s.square.root) s.square.root
 
-private theorem consume_subset (queue : List Entry) (wanted : Entry) : consume queue wanted ⊆ queue := by
-  unfold consume
+theorem consume_subset (queue : List Entry) (wanted : Entry) : consume queue wanted ⊆ queue := by
+  unfold consume consumeBy
   split
   · exact List.Subset.refl _
   · rename_i head tail cut
     intro entry h
-    apply List.dropWhile_subset (· != wanted)
+    apply List.dropWhile_subset (fun a => !(a == wanted))
     rw [cut]
     exact List.mem_cons_of_mem head h
 
@@ -92,11 +95,11 @@ theorem snapshotSources {n : Nat} {rule : ListRule} {s : Snapshot} (seen : s ∈
 where
   scan {visits : List Visit} {ordinal : Nat} {records : Records} (within : visits ⊆ forward n)
       (prior : ∀ a ∈ records.queue, ∃ v ∈ forward n, queueEntry? (cutoff (radicand n)) v.form = some a)
-      (found : s ∈ collect (cutoff (radicand n)) rule visits ordinal records) :
+      (found : s ∈ collectSnapshots (cutoff (radicand n)) rule visits ordinal records) :
       (∃ v ∈ forward n, v.square? = some s.square) ∧
       ∀ a ∈ s.records.queue, ∃ v ∈ forward n, queueEntry? (cutoff (radicand n)) v.form = some a := by
     induction visits generalizing ordinal records with
-    | nil => simp [collect] at found
+    | nil => simp [collectSnapshots] at found
     | cons v rest ih =>
       have here := within List.mem_cons_self
       have later : rest ⊆ forward n := fun _ h => within (List.mem_cons_of_mem v h)
@@ -108,7 +111,7 @@ where
         rcases List.mem_append.mp live with carried | written
         · exact old a carried
         · exact ⟨v, here, Option.mem_toList.mp written⟩
-      simp only [collect] at found
+      simp only [collectSnapshots] at found
       split at found
       · exact ih later (depart records prior) found
       · rename_i e tested
@@ -117,5 +120,12 @@ where
         · apply ih later _ next
           apply depart
           exact fun a h => prior a (consume_subset _ _ h)
+
+/-- Include the terminal square of the ordinary exact run. -/
+def exactPrefix (n : Nat) : List Snapshot := throughStop (snapshots n)
+where
+  throughStop : List Snapshot → List Snapshot
+    | [] => []
+    | s :: rest => s :: (if s.queueAction = .skip then throughStop rest else [])
 
 end Return

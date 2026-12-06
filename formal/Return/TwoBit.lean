@@ -3,13 +3,6 @@ import Return.Records
 
 namespace Return
 
-/-- Include the terminal square of the ordinary exact run. -/
-def exactPrefix (n : Nat) : List Snapshot := throughStop (snapshots n)
-where
-  throughStop : List Snapshot → List Snapshot
-    | [] => []
-    | s :: rest => s :: (if s.queueAction = .skip then throughStop rest else [])
-
 namespace TwoBit
 
 inductive History where
@@ -57,6 +50,18 @@ def decodeBits (b : BitVec 2) (q : Query) : Bool :=
 theorem openingCoefficients :
     (initial 34277).q = 433 ∧ (initial 37279).q = 30 ∧ (initial 40879).q = 75 ∧
     sendBits .n34277 = 1 ∧ sendBits .n37279 = 2 ∧ sendBits .n40879 = 3 := by decide +kernel
+
+theorem attainableMessages (m : BitVec 2) :
+    (∃ h, sendBits h = m) ↔ m ∈ [1, 2, 3] := by
+  obtain ⟨_, _, _, a, b, c⟩ := openingCoefficients
+  constructor
+  · rintro ⟨h, rfl⟩
+    cases h <;> simp [a, b, c]
+  · simp only [List.mem_cons, List.mem_nil_iff, or_false]
+    rintro (rfl | rfl | rfl)
+    · exact ⟨.n34277, a⟩
+    · exact ⟨.n37279, b⟩
+    · exact ⟨.n40879, c⟩
 
 /-- The low two bits of Q₁ work. Every correct sender is injective on the
 three histories, with a single message committed before either choice. -/

@@ -124,4 +124,21 @@ theorem Visit.square?_spec {v : Visit} {e : Square} (tested : v.square? = some e
   subst e
   exact ⟨rfl, square.2.symm⟩
 
+theorem forward_induction {n : Nat} {P : Form → Prop} (start : P (initial n))
+    (step : ∀ f, P f → P (advance (radicand n).sqrt f)) : ∀ v ∈ forward n, P v.form := by
+  exact scan _ _ _ start
+where
+  scan (fuel i : Nat) (f : Form) (hf : P f) :
+      ∀ v ∈ walk (radicand n).sqrt fuel i f, P v.form := by
+    induction fuel generalizing i f with
+    | zero => simp [walk]
+    | succ k ih =>
+      intro v member
+      simp only [walk, List.mem_cons] at member
+      rcases member with rfl | later
+      · exact hf
+      · split at later
+        · contradiction
+        · exact ih _ _ (step f hf) _ later
+
 end Return

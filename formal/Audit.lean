@@ -75,8 +75,12 @@ import Return
 #print axioms Return.TwoBit.sixReturns
 #check Return.TwoBit.openingCoefficients
 #print axioms Return.TwoBit.openingCoefficients
+#check Return.TwoBit.attainableMessages
+#print axioms Return.TwoBit.attainableMessages
 
 -- The private mark changes the identification obligation at four shared queries.
+#check Return.Marked.ordinaryTrace
+#print axioms Return.Marked.ordinaryTrace
 #check Return.Marked.liveAt59
 #print axioms Return.Marked.liveAt59
 #check Return.Marked.fourTests
@@ -88,8 +92,38 @@ import Return
 #check Return.Marked.fourMessages
 #print axioms Return.Marked.fourMessages
 
+-- From the signed recurrence to one sign per distinct prime of the queue key.
+#check Return.forwardInvariant
+#print axioms Return.forwardInvariant
+#check Return.LocalSigns.eligibleRootOddCoprime
+#print axioms Return.LocalSigns.eligibleRootOddCoprime
+#check Return.LocalSigns.primePowerRoots
+#print axioms Return.LocalSigns.primePowerRoots
+#check Return.LocalSigns.primePowerSign
+#print axioms Return.LocalSigns.primePowerSign
+#check Return.LocalSigns.memPrimeDivisors
+#print axioms Return.LocalSigns.memPrimeDivisors
+#check Return.LocalSigns.signCount
+#print axioms Return.LocalSigns.signCount
+#check Return.LocalSigns.signsEqIff
+#print axioms Return.LocalSigns.signsEqIff
+
+-- Position, surviving suffix, and independent runs up to the ordinary stop.
+#check Return.LocalSigns.firstMatchAndConsume
+#print axioms Return.LocalSigns.firstMatchAndConsume
+#check Return.LocalSigns.independentWalk
+#print axioms Return.LocalSigns.independentWalk
+#check Return.LocalSigns.compressedSquares
+#print axioms Return.LocalSigns.compressedSquares
+#check Return.LocalSigns.fourSignsAt15
+#print axioms Return.LocalSigns.fourSignsAt15
+#check Return.LocalSigns.wrongFirst7433
+#print axioms Return.LocalSigns.wrongFirst7433
+
 -- Save the forward position and continue after a completed unit return.
 #check Return.Resume.checkpointRace
 #print axioms Return.Resume.checkpointRace
 #check Return.Resume.imperfectMemoryCost
 #print axioms Return.Resume.imperfectMemoryCost
+#check Return.Resume.checkpointPrices
+#print axioms Return.Resume.checkpointPrices
