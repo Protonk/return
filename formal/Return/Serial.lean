@@ -155,8 +155,10 @@ def receipt (n : Nat) (choose : List View → Command) (steps : Nat) : Option Re
   guard (proper n hit.divisor)
   return ⟨e.index, hit.checks, hit.divisor, s.paid.length, s.checkpoints⟩
 
-theorem winsOfReceipt {n steps budget : Nat} {choose : List View → Command} {r : Receipt}
-    (result : receipt n choose steps = some r) (time : r.ticks ≤ budget) : WinsOn n budget choose := by
+private theorem receiptSpec {n steps : Nat} {choose : List View → Command} {r : Receipt}
+    (result : receipt n choose steps = some r) :
+    ∃ s e hit, play n choose steps = some s ∧ s.walker.active = .finished e hit ∧
+      proper n hit.divisor = true ∧ r = ⟨e.index, hit.checks, hit.divisor, s.paid.length, s.checkpoints⟩ := by
   cases done : play n choose steps with
   | none => simp [receipt, done] at result
   | some s =>
@@ -164,7 +166,19 @@ theorem winsOfReceipt {n steps budget : Nat} {choose : List View → Command} {r
     rename_i e hit
     split at result <;> simp [failure] at result
     subst r
-    exact ⟨steps, s, e, hit, done, active, by assumption, time⟩
+    exact ⟨s, e, hit, rfl, active, by assumption, rfl⟩
+
+theorem winsOfReceipt {n steps budget : Nat} {choose : List View → Command} {r : Receipt}
+    (result : receipt n choose steps = some r) (time : r.ticks ≤ budget) : WinsOn n budget choose := by
+  obtain ⟨s, e, hit, ran, finish, factor, rfl⟩ := receiptSpec result
+  exact ⟨steps, s, e, hit, ran, finish, factor, time⟩
+
+theorem priceOfReceipt {n steps : Nat} {choose : List View → Command} {r : Receipt}
+    (result : receipt n choose steps = some r) (save restore : Nat) :
+    (play n choose steps).map (·.price save restore) =
+      some (r.ticks + r.checkpoints.saves * save + r.checkpoints.restores * restore) := by
+  obtain ⟨s, e, hit, ran, _, _, rfl⟩ := receiptSpec result
+  rw [ran]; rfl
 
 /-- A linear run uses the same individual arithmetic ticks as the controller. -/
 def linear (n : Nat) : Cursor → List Tick → Option Cursor

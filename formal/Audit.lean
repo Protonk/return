@@ -187,3 +187,41 @@ import Return
 #print axioms Return.Serial.factorCost
 #check Return.Serial.commonFirstTick
 #print axioms Return.Serial.commonFirstTick
+
+-- The price of a deadline when the immediate turn always works.
+#check Return.Deadline.priceOfDeadline
+#print axioms Return.Deadline.priceOfDeadline
+#check Return.Deadline.deadlineSeparation
+#print axioms Return.Deadline.deadlineSeparation
+#check Return.Deadline.forcedEleven
+#print axioms Return.Deadline.forcedEleven
+#check Return.Deadline.elevenTickSquares
+#print axioms Return.Deadline.elevenTickSquares
+#check Return.Deadline.commonHandoff
+#print axioms Return.Deadline.commonHandoff
+#check Return.Deadline.turningWorks
+#print axioms Return.Deadline.turningWorks
+#check Return.Deadline.privateRegisters
+#print axioms Return.Deadline.privateRegisters
+#check Return.Deadline.initializerRevealsBit
+#print axioms Return.Deadline.initializerRevealsBit
+#check Return.Deadline.immediateReceipts
+#print axioms Return.Deadline.immediateReceipts
+#check Return.Deadline.passReceipts
+#print axioms Return.Deadline.passReceipts
+#check Return.Deadline.registeredReceipts
+#print axioms Return.Deadline.registeredReceipts
+
+-- Save F₁₄ and test F₁₆ with no departure message.
+#check Return.Deadline.Control.controlDeadline
+#print axioms Return.Deadline.Control.controlDeadline
+#check Return.Deadline.Control.controlHandoff
+#print axioms Return.Deadline.Control.controlHandoff
+#check Return.Deadline.Control.controlSquares
+#print axioms Return.Deadline.Control.controlSquares
+#check Return.Deadline.Control.squareAtSixteen
+#print axioms Return.Deadline.Control.squareAtSixteen
+#check Return.Deadline.Control.probeReceipts
+#print axioms Return.Deadline.Control.probeReceipts
+#check Return.Deadline.Control.probePrices
+#print axioms Return.Deadline.Control.probePrices
