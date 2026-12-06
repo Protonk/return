@@ -225,3 +225,13 @@ import Return
 #print axioms Return.Deadline.Control.probeReceipts
 #check Return.Deadline.Control.probePrices
 #print axioms Return.Deadline.Control.probePrices
+
+-- Recover the odd input by one paid advance and remove arbitrary departure advice.
+#check Return.Serial.consecutiveObservations
+#print axioms Return.Serial.consecutiveObservations
+#check Return.Serial.selectRoute_spec
+#print axioms Return.Serial.selectRoute_spec
+#check Return.Serial.oneExtraTickFrom
+#print axioms Return.Serial.oneExtraTickFrom
+#check Return.Serial.oneExtraTick
+#print axioms Return.Serial.oneExtraTick

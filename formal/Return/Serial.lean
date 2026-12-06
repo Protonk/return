@@ -72,11 +72,13 @@ inductive View where
   | invalid
   deriving Repr, DecidableEq
 
+def publicForm (n : Nat) (p : Point) : PublicForm :=
+  let d := radicand n
+  ⟨n >>> (n.log2 + 1 - 10), d.sqrt, cutoff d, p.visit.index, p.ordinal,
+    p.visit.form.query, p.visit.square?.map (·.root), p.records⟩
+
 def observe (n : Nat) : Cursor → View
-  | .forward p =>
-    let d := radicand n
-    .forward ⟨n >>> (n.log2 + 1 - 10), d.sqrt, cutoff d, p.visit.index, p.ordinal,
-      p.visit.form.query, p.visit.square?.map (·.root), p.records⟩
+  | .forward p => .forward (publicForm n p)
   | .back e checks f => .back e.index checks f
   | .finished e hit => .finished e.index hit
   | .invalid => .invalid

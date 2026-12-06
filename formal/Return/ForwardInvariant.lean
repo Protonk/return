@@ -82,16 +82,25 @@ private theorem reducedAdvance {d : Nat} {f : Form} (h : Reduced d f) (lower : d
   have upper : d < (s + 1) * (s + 1) := Nat.lt_succ_sqrt d
   omega
 
+private theorem radicandGap {n : Nat} (odd : n % 2 = 1) :
+    (radicand n).sqrt * (radicand n).sqrt < radicand n := by
+  have le := Nat.sqrt_le (radicand n)
+  have modD := radicandModFour odd
+  have mods := squareModFour (radicand n).sqrt
+  omega
+
+private theorem reducedAt {n : Nat} (odd : n % 2 = 1) (v : Visit) (member : v ∈ forward n) :
+    Reduced (radicand n) v.form :=
+  forward_induction (reducedInitial (radicandGap odd))
+    (fun _ h => reducedAdvance h (radicandGap odd)) v member
+
 /-- The signed recurrence runs in its unsigned registers on every form here.
 Oddness alone excludes a square radicand. -/
 theorem forwardInvariant {n : Nat} (odd : n % 2 = 1) (v : Visit) (member : v ∈ forward n) :
-    v.form.Invariant (radicand n) := by
-  let d := radicand n
-  have lower : d.sqrt * d.sqrt < d := by
-    have le := Nat.sqrt_le d
-    have modD : d % 4 = 2 ∨ d % 4 = 3 := radicandModFour odd
-    have mods := squareModFour d.sqrt
-    omega
-  exact (forward_induction (reducedInitial lower) (fun _ h => reducedAdvance h lower) v member).invariant
+    v.form.Invariant (radicand n) := (reducedAt odd v member).invariant
+
+theorem consecutiveInvariant {n : Nat} (odd : n % 2 = 1) {v : Visit} (member : v ∈ forward n) :
+    0 < v.form.q ∧ (advance (radicand n).sqrt v.form).Invariant (radicand n) :=
+  ⟨(reducedAt odd v member).positive, (reducedAdvance (reducedAt odd v member) (radicandGap odd)).invariant⟩
 
 end Return

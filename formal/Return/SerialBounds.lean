@@ -69,6 +69,13 @@ private theorem squareIndex {v : Visit} {e : Square} (tested : v.square? = some 
   split at tested <;> simp at tested
   subst e; rfl
 
+theorem paidPath {n steps : Nat} {choose : List View → Command} {p : Point} {s : Session}
+    (ran : run n choose steps (.start n p) = some s) :
+    ∃ word, word.Sublist s.paid ∧ linear n (.forward p) word = some s.walker.active := by
+  have initial : Covered n p [] (Session.start n p).walker :=
+    ⟨⟨[], List.Sublist.refl _, rfl⟩, by simp [Session.start]⟩
+  exact (coveredRun initial ran).active
+
 /-- For every adaptive schedule with any finite number of opaque saves and
 restores, the advances to the final source and all its checks occur in order
 as a sublist of the actual paid ticks. -/
@@ -78,9 +85,7 @@ theorem factorRoute {n steps : Nat} {choose : List View → Command} {p : Point}
     ∃ d q, forwardAt n d p = some q ∧ q.visit.square? = some e ∧ e.index = p.visit.index + d ∧
       reverseSquare n e hit.checks = .returned hit ∧
       (List.replicate d Tick.advance ++ List.replicate hit.checks Tick.check).Sublist s.paid := by
-  have initial : Covered n p [] (Session.start n p).walker :=
-    ⟨⟨[], List.Sublist.refl _, rfl⟩, by simp [Session.start]⟩
-  obtain ⟨word, sub, path⟩ := (coveredRun initial reached).active
+  obtain ⟨word, sub, path⟩ := paidPath reached
   rw [finished] at path
   obtain ⟨d, q, there, square, wordEq, returned⟩ := linearFactor path
   exact ⟨d, q, there, square, (squareIndex square).trans (forwardAt_index there),
