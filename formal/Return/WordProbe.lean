@@ -6,6 +6,11 @@ open Serial
 /-- Address zero is the least significant word. Past the register, reads give zero. -/
 def word (width address x : Nat) : Nat := (x >>> (width * address)) % (2^width)
 
+theorem word_outside {w j bound x : Nat} (hj : bound ≤ j) (small : x < 2^(w*bound)) :
+    word w j x = 0 := by
+  have enough := Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.mul_le_mul_left w hj)
+  simp [word, Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt (Nat.lt_of_lt_of_le small enough)]
+
 /-- A short certificate can reach the ordinary first handoff without building a full period. -/
 def prefixHandoff (n count : Nat) : Option Point :=
   ((collectSnapshots (cutoff (radicand n)) .literal (forwardPrefix n count) 1 ⟨[], []⟩).head?).map
@@ -81,10 +86,13 @@ structure Row where
   wins : List Nat
   deriving DecidableEq, Repr
 
+def ReadsAt (width j : Nat) (rows : List Row) : Prop :=
+  ∃ decode : Nat → Nat, ∀ r ∈ rows, decode (word width j r.fresh) ∈ r.wins
+
 /-- The address can depend on the entire common public view, budget and promise.
     The decoder may be any function of that advice and the observed word. -/
 def OneRead (width : Nat) (rows : List Row) : Prop :=
-  ∃ (j : Nat) (decode : Nat → Nat), ∀ r ∈ rows, decode (word width j r.fresh) ∈ r.wins
+  ∃ j, ReadsAt width j rows
 
 theorem oneRead_iff (width : Nat) (rows : List Row) :
     OneRead width rows ↔ ∃ j, ∀ v, ∃ d, ∀ r ∈ rows, word width j r.fresh = v → d ∈ r.wins := by

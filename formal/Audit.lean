@@ -339,3 +339,43 @@ import Return
 #print axioms Return.DeadlineFamily.example101
 #check Return.DeadlineFamily.squareRootGrid
 #print axioms Return.DeadlineFamily.squareRootGrid
+
+-- Source selection from a word of the fresh paid observation.
+#check Return.WordProbe.prefixHandoff_sound
+#print axioms Return.WordProbe.prefixHandoff_sound
+#check Return.WordProbe.timely_iff
+#print axioms Return.WordProbe.timely_iff
+#check Return.WordProbe.executes
+#print axioms Return.WordProbe.executes
+#check Return.WordProbe.includesWin
+#print axioms Return.WordProbe.includesWin
+#check Return.WordProbe.oneRead_iff
+#print axioms Return.WordProbe.oneRead_iff
+#check Return.WordProbe.lowWord_identifies
+#print axioms Return.WordProbe.lowWord_identifies
+#check Return.WordProbe.sample_sound
+#print axioms Return.WordProbe.sample_sound
+#check Return.WordProbe.Sixteen.tailIdentity
+#print axioms Return.WordProbe.Sixteen.tailIdentity
+#check Return.WordProbe.Sixteen.observations
+#print axioms Return.WordProbe.Sixteen.observations
+#check Return.WordProbe.Sixteen.collisions
+#print axioms Return.WordProbe.Sixteen.collisions
+#check Return.WordProbe.Sixteen.noSingleAddress
+#print axioms Return.WordProbe.Sixteen.noSingleAddress
+#check Return.WordProbe.Sixteen.twoReads
+#print axioms Return.WordProbe.Sixteen.twoReads
+#check Return.WordProbe.Sixteen.noConstant
+#print axioms Return.WordProbe.Sixteen.noConstant
+#check Return.WordProbe.Sixteen.fourLowWords
+#print axioms Return.WordProbe.Sixteen.fourLowWords
+#check Return.WordProbe.Sixteen.machineAddresses
+#print axioms Return.WordProbe.Sixteen.machineAddresses
+#check Return.WordProbe.Sixteen.addressFour
+#print axioms Return.WordProbe.Sixteen.addressFour
+#check Return.WordProbe.smallObservations
+#print axioms Return.WordProbe.smallObservations
+#check Return.WordProbe.fixedAddressFails
+#print axioms Return.WordProbe.fixedAddressFails
+#check Return.WordProbe.publicAddressWins
+#print axioms Return.WordProbe.publicAddressWins
