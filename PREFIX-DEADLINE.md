@@ -1,14 +1,18 @@
 # One tick after any binary prefix
 
-**Every prescribed binary prefix beginning in 1 has two completions on which one departure bit buys exactly one arithmetic tick.** For a prefix of length $h$, both completions append exactly $3h+360$ bits. Dido knows the prefix. At the first eligible square she sees the same leading ten bits, integer square root $s$, cutoff, index 20, ordinal 1, $(s-7,9)$, empty exact queue and empty literal list. Turning immediately gives a proper divisor on both inputs. The optimal worst-case deadline is 11 with one bit and 12 with zero bits. [Prefix deadline theorem](formal/Return/DeadlinePrefix.lean#L219) · [Public observation](formal/Return/FamilyDeadline.lean#L149)
+**Every prescribed binary prefix beginning in 1 has two completions on which the walker’s optimal worst-case deadline is 11 ticks with one departure bit and 12 with zero bits.** The clock starts at the first eligible square and stops when the active reverse walk returns a checked divisor $1<d<N$ at symmetry. Each forward advance and each reverse equality check costs one tick, including the successful check. [Prefix deadline theorem](formal/Return/DeadlinePrefix.lean#L219) · [Win condition](formal/Return/Serial.lean#L137)
 
-| Completion | Eligible source | Advances from $F_{20}$ | Reverse checks | Ticks to a proper divisor |
+For a prefix of length $h$, both completions append exactly $3h+360$ bits. Dido knows the prefix and sees the same leading ten bits, integer square root $s$, cutoff, index 20, ordinal 1, $(s-7,9)$, empty exact queue and empty literal list. Turning here works on both. The walker initializes the reverse form and performs check one in a single paid move. The first reverse registers Dido can read are those **produced by** that check. On every lift the initializer satisfies $[Q_{\rm init}>s]=[Q_1>s]$. An opening read of $Q_{\rm init}$ would tell her to check first when it exceeds $s$ and to advance first otherwise. [Public handoff](formal/Return/FamilyDeadline.lean#L149) · [Initializer identity](formal/Return/DeadlinePrefix.lean#L269) · [Paid move](formal/Return/Serial.lean#L47) · [Resulting view](formal/Return/Serial.lean#L80)
+
+| Completion | Eligible source | Advances from $F_{20}$ | Reverse checks | Ticks until the walker returns a proper divisor |
 | --- | --- | ---: | ---: | ---: |
 | First | $F_{20}$ | 0 | 11 | **11** |
 | Second | $F_{20}$ | 0 | 12 | 12 |
 | Second | $F_{22}$ | 2 | 9 | **11** |
 
 These are all the sources through $F_{31}$. The bit $[Q_1>s]$ is set on the first input. Dido turns there and advances twice on the second. Each winning route uses all eleven ticks. For every adaptive serial controller, the advances to its winning square and every check of that reversal occur in order among the ticks paid. Free opaque checkpoints preserve that bound. Equal messages and equal public histories force the same first paid action, so every encoder meeting the deadline must distinguish the pair. [Three-row table](formal/Return/FamilyDeadline.lean#L45) · [Forced traces](formal/Return/FamilyDeadline.lean#L68) · [One-bit controller](formal/Return/FamilyDeadline.lean#L124) · [Every encoder](formal/Return/FamilyDeadline.lean#L163)
+
+For the chosen **10** pair the first grid crossing is $j=999406$, giving $k=101282802259$. Both inputs append 366 bits and both have the proper divisor **7**. A person promised this particular pair can name 7 at handoff. To make the walker return a proper divisor by tick eleven, the first input still requires a check as its first paid move and the second requires an advance. [Common divisor and grid crossing](formal/Return/DeadlinePrefix.lean#L286) · [Separation on this pair](formal/Return/DeadlinePrefix.lean#L291)
 
 ## From the convergents to the three returns
 

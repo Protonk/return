@@ -78,4 +78,19 @@ theorem controlDeadline (t : Nat) :
     obtain ⟨steps, s, e, hit, ran, finish, factor, time⟩ := zeroBitsAtSeven h
     exact ⟨steps, s, e, hit, ran, finish, factor, Nat.le_trans time le⟩
 
+/-- The first public view selects the immediate turn at 310 and the next square at 255. -/
+def byOpeningRoot (_ : Unit) (views : List View) : Command :=
+  match views.getLast? with
+  | some (.forward first) => registered (first.sqrt == 310) views
+  | _ => .pay .check
+
+theorem openingRoots (h : History) :
+    (handoff? h.input).map (fun p => (publicForm h.input p).sqrt) =
+      some (match h with | .n48297 => 310 | .n65255 => 255) := by
+  cases h <;> decide +kernel
+
+theorem openingRootReceipts :
+    receipt 48297 (byOpeningRoot ()) 4 = some ⟨14, 4, 3, 4, ⟨0, 0⟩⟩ ∧
+    receipt 65255 (byOpeningRoot ()) 7 = some ⟨16, 5, 5, 7, ⟨0, 0⟩⟩ := by decide +kernel
+
 end Return.Deadline.Control

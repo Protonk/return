@@ -265,4 +265,34 @@ theorem squareRootGrid (j : Nat) :
   have horner (a b c : Nat) : eval j [c,b,a] = (a*j+b)*j+c := by simp [eval]; ac_rfl
   exact (eq_sound coeff j).trans (horner _ _ _)
 
+/-- The inverse-root registers computed at F₂₀ encode the departure bit on every lift. -/
+theorem initializerRevealsBit (j : Nat) (h : Side) :
+    (inverseRoot? (input j h) (source j (immediate h))).map (fun f => decide (f.q > s j)) =
+      some (departure j h) := by
+  have init : inverseRoot? (input j h) (source j (immediate h)) =
+      some ((backForm (immediate h) 0).atIndex j) := by
+    cases h with
+    | first => exact inverseStart j .first20
+    | second => exact inverseStart j .second20
+  rw [init, Option.map_some, departure, sendBit]
+  apply congrArg some
+  cases h with
+  | first => exact decide_eq_true (lt_sound
+      (by decide +kernel : lt sqrtPoly (backForm .first20 0).q = true) j)
+  | second => exact decide_eq_false (Nat.not_lt.mpr (le_sound
+      (by decide +kernel : le (backForm .second20 0).q sqrtPoly = true) j))
+
+/-- The first grid crossing for the binary word 10. Both completions have the proper divisor 7. -/
+theorem example10 (h : Side) :
+    s 999405 ≤ (0b10 * 2^366).sqrt ∧ (0b10 * 2^366).sqrt < s 999406 ∧
+    k 999406 = 101282802259 ∧ input 999406 h / 2^366 = 0b10 ∧
+    proper (input 999406 h) 7 = true := by cases h <;> decide +kernel
+
+theorem example10Separation {M : Type v} (send : Side → M) (rule : Controller M)
+    (wins : ∀ h, WinsOn (input 999406 h) 11 (rule (send h))) : send .first ≠ send .second := by
+  apply separation 999406 send rule _ wins
+  apply samePublic
+  intro h
+  cases h <;> decide +kernel
+
 end Return.DeadlineFamily

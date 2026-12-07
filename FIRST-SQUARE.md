@@ -54,7 +54,7 @@ At **$N=25{,}853$**, departure $F_{26}=(394,214,15)$ writes $(15,4)$. At $F_{38}
 
 The bit walker consumes through its own first matching entry on each skip. The two runs certify a false match for this particular bit. If the walkers may checkpoint and resume after a unit return, the bit walker finds 103 at $F_{56}$, 37 ticks later than trying every square. [compositeFalseMatch](formal/Return/CompositeKey.lean#L39) · [afterFalseMatch](formal/Return/CompositeKey.lean#L59) · [Checkpoint comparison](formal/Return/Resume.lean#L68)
 
-With three private inputs and two shared root-15 squares, the whole message at $F_1$ costs exactly two bits. The minimum that must survive from one particular queue entry for the turn decision remains open. One sign per distinct prime divisor of the key suffices to preserve even the first matching position and the surviving queue on every odd squarefree input. [TwoBit.twoBitHandoff](formal/Return/TwoBit.lean#L68) · [First match and deletion](formal/Return/FirstMatch.lean#L60) · [The three histories and the marked-entry game](TWO-BITS.md)
+On the three named histories with two shared root-15 squares, the whole message at $F_1$ costs exactly two fixed-width bits. The minimum that must survive from one particular queue entry for the turn decision remains open. One sign per distinct prime divisor of the key suffices to preserve even the first matching position and the surviving queue on every odd squarefree input. [TwoBit.twoBitHandoff](formal/Return/TwoBit.lean#L74) · [First match and deletion](formal/Return/FirstMatch.lean#L60) · [Both handoff prices and the marked-entry game](TWO-BITS.md)
 
 ## What the walks returned
 

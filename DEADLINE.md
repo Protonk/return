@@ -26,13 +26,13 @@ With the bit, turn immediately when it is set and pass to the next square when i
 
 ## Seven ticks and time to look
 
-On 48,297 and 65,255 the first square is $F_{14}$, with $(236,121)$ and an empty exact queue. Turning immediately or passing to the next square costs 4 or 18 ticks on 48,297, and 8 or 7 on 65,255. A controller with zero departure bits can **save $F_{14}$, advance twice, and ask whether $F_{16}$ is a square**. [Control handoff and returns](formal/Return/DeadlineControl.lean#L18) · [Probe policy](formal/Return/DeadlineControl.lean#L39)
+On 48,297 and 65,255 the first square is $F_{14}$, with $(236,121)$ and an empty exact queue. Turning immediately or passing to the next square costs 4 or 18 ticks on 48,297, and 8 or 7 on 65,255. Two policies use zero departure bits. The **probe** saves $F_{14}$, advances twice, and tests whether $F_{16}$ is a square. The **opening choice** reads the public integer square root of the radicand at handoff. It turns immediately at $s=310$ and waits for the next square at $s=255$. [Control handoff and returns](formal/Return/DeadlineControl.lean#L18) · [Probe policy](formal/Return/DeadlineControl.lean#L39) · [Opening choice and public roots](formal/Return/DeadlineControl.lean#L82)
 
-| Input | Square at $F_{16}$? | Where to turn | Divisor | Arithmetic ticks | Saves | Restores |
-| ---: | --- | --- | ---: | ---: | ---: | ---: |
-| 48,297 | No | Restore $F_{14}$ | 3 | $2+4=6$ | 1 | 1 |
-| 65,255 | Yes | Turn at $F_{16}$ | 5 | $2+5=7$ | 1 | 0 |
+| Input | Public $s$ | Checked return (both policies) | Probe ticks | Probe saves / restores | Opening-choice ticks | Opening-choice saves / restores |
+| ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 48,297 | 310 | 3 at $F_{14}$ | $2+4=6$ | 1 / 1 | **4** | 0 / 0 |
+| 65,255 | 255 | 5 at $F_{16}$ | $2+5=7$ | 1 / 0 | **7** | 0 / 0 |
 
-Seven is the optimal worst-case arithmetic deadline for this control. If a save costs $c_s$ and a restore costs $c_r$, the same probe costs $6+c_s+c_r$ and $7+c_s$, respectively. On the first input the checkpoint preserves a place worth returning to for the four-check turn. [Checked probe results](formal/Return/DeadlineControl.lean#L45) · [Checkpoint prices](formal/Return/DeadlineControl.lean#L50) · [Seven-tick optimum](formal/Return/DeadlineControl.lean#L60)
+At 48,297 the probe finds a nonsquare at $F_{16}$. Restoring its checkpoint recovers $F_{14}$ for the four-check turn. Choosing at handoff saves the two exploratory advances. At 65,255 the probe reaches the winning square and leaves its checkpoint unused. Both policies take seven ticks there, the minimum even for an informed schedule. Charging $c_s$ per save and $c_r$ per restore gives the probe costs $6+c_s+c_r$ and $7+c_s$, respectively. [Probe receipts](formal/Return/DeadlineControl.lean#L45) · [Opening-choice receipts](formal/Return/DeadlineControl.lean#L92) · [Checkpoint prices](formal/Return/DeadlineControl.lean#L50) · [Seven-tick optimum](formal/Return/DeadlineControl.lean#L60)
 
-The eleven-tick pair above shares the ten-bit prefix 1010101010. A polynomial lift now gives two completions after **every prescribed binary prefix** with successful immediate turns and opposite required first moves at eleven ticks. One tick is also the largest advantage advice can buy under this clock. [Prefix construction and universal ceiling](PREFIX-DEADLINE.md)
+The eleven-tick pair above shares the ten-bit prefix 1010101010. A polynomial lift now gives two completions after **every prescribed binary prefix** with successful immediate turns and opposite required first paid moves at eleven ticks. One tick is also the largest advantage advice can buy under this clock. [Prefix construction and universal ceiling](PREFIX-DEADLINE.md)

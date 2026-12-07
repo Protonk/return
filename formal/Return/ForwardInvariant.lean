@@ -15,6 +15,7 @@ private structure Reduced (d : Nat) (f : Form) : Prop where
   p_le : f.p ≤ d.sqrt
   positive : 0 < f.q
   q_le : f.q ≤ d.sqrt + f.p
+  prevQ_le : f.prevQ ≤ d.sqrt + f.p
 
 private theorem reducedInitial {n : Nat} (lower : (radicand n).sqrt * (radicand n).sqrt < radicand n) :
     Reduced (radicand n) (initial n) := by
@@ -32,6 +33,8 @@ private theorem reducedInitial {n : Nat} (lower : (radicand n).sqrt * (radicand 
     omega
   · change d - s * s ≤ s + s
     omega
+  · change 1 ≤ s + s
+    omega
 
 private theorem stepIdentity (a p q b x : Int) (middle : x = b * q - p) :
     x * x + q * (a + b * (p - x)) = p * p + a * q := by subst x; grind
@@ -48,14 +51,12 @@ private theorem reducedAdvance {d : Nat} {f : Form} (h : Reduced d f) (lower : d
   have remainder := Nat.mod_lt (s + f.p) positive
   have division : (s + f.p) % f.q + b * f.q = s + f.p := by
     rw [Nat.mul_comm b]; exact Nat.mod_add_div _ _
+  have qMultiple : f.q ≤ b * f.q := by
+    simpa using Nat.mul_le_mul_right f.q ((Nat.one_le_div_iff positive).mpr qb)
   -- For Q ≤ s the remainder is at most s. For Q > s the quotient is at least one.
-  have noUnderflow : f.p ≤ b * f.q := by
-    by_cases small : f.q ≤ s
-    · omega
-    · have one : 1 ≤ b := (Nat.one_le_div_iff positive).mpr qb
-      have := Nat.mul_le_mul_right f.q one
-      omega
+  have noUnderflow : f.p ≤ b * f.q := by omega
   have middle : x + f.p = b * f.q := Nat.sub_add_cancel noUnderflow
+  have prevQBound : f.q ≤ s + x := by omega
   have xBound : x ≤ s := by omega
   have smallRemainder : s + 1 - x ≤ f.q := by omega
   have castMiddle : (x : Int) = (b : Int) * f.q - f.p := by
@@ -72,7 +73,7 @@ private theorem reducedAdvance {d : Nat} {f : Form} (h : Reduced d f) (lower : d
     simpa only [Int.natCast_add, Int.natCast_mul, Int.toNat_of_nonneg (Int.le_of_lt yPositive)]
       using conserved
   change Reduced d ⟨f.q, x, y.toNat⟩
-  refine ⟨inv, xBound, by change 0 < y.toNat; omega, ?_⟩
+  refine ⟨inv, xBound, by change 0 < y.toNat; omega, ?_, prevQBound⟩
   change y.toNat ≤ s + x
   apply Nat.le_of_not_lt
   intro large
@@ -82,7 +83,7 @@ private theorem reducedAdvance {d : Nat} {f : Form} (h : Reduced d f) (lower : d
   have upper : d < (s + 1) * (s + 1) := Nat.lt_succ_sqrt d
   omega
 
-private theorem radicandGap {n : Nat} (odd : n % 2 = 1) :
+theorem radicandGap {n : Nat} (odd : n % 2 = 1) :
     (radicand n).sqrt * (radicand n).sqrt < radicand n := by
   have le := Nat.sqrt_le (radicand n)
   have modD := radicandModFour odd
@@ -102,5 +103,10 @@ theorem forwardInvariant {n : Nat} (odd : n % 2 = 1) (v : Visit) (member : v ∈
 theorem consecutiveInvariant {n : Nat} (odd : n % 2 = 1) {v : Visit} (member : v ∈ forward n) :
     0 < v.form.q ∧ (advance (radicand n).sqrt v.form).Invariant (radicand n) :=
   ⟨(reducedAt odd v member).positive, (reducedAdvance (reducedAt odd v member) (radicandGap odd)).invariant⟩
+
+/-- At an arrival, the preceding Q is at most s + P. On an advance the
+quotient is at least one, so the departing Q is at most P + P′. -/
+theorem forwardPrevQBound {n : Nat} (odd : n % 2 = 1) {v : Visit} (seen : v ∈ forward n) :
+    v.form.prevQ ≤ (radicand n).sqrt + v.form.p := (reducedAt odd v seen).prevQ_le
 
 end Return

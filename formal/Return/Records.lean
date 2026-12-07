@@ -128,4 +128,18 @@ where
     | [] => []
     | s :: rest => s :: (if s.queueAction = .skip then throughStop rest else [])
 
+theorem exactPrefix_subset (n : Nat) : exactPrefix n ⊆ snapshots n := by
+  unfold exactPrefix
+  generalize snapshots n = xs
+  induction xs with
+  | nil => exact List.Subset.refl _
+  | cons x xs ih =>
+    intro a ha
+    change a ∈ x :: (if x.queueAction = .skip then _ else []) at ha
+    rcases List.mem_cons.mp ha with rfl | later
+    · exact List.mem_cons_self
+    · split at later
+      · exact List.mem_cons_of_mem _ (ih later)
+      · exact False.elim (List.not_mem_nil later)
+
 end Return

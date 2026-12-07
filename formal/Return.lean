@@ -4,7 +4,7 @@ import Return.Examples
 import Return.Census
 import Return.PrimeKey
 import Return.CompositeKey
-import Return.TwoBit
+import Return.TwoBitComposite
 import Return.Marked
 import Return.FirstMatch
 import Return.Resume

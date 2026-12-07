@@ -22,10 +22,16 @@ def Choice.query : Choice → Query
   | .p127 => (127, 225)
   | .p73 => (73, 225)
 
-def occurrence? (h : History) (c : Choice) : Option Handoff.Occurrence := do
-  let s ← (exactPrefix h.input).find? (fun s => s.square.form.query == c.query)
-  let .returned hit := reverseSquare h.input s.square | none
+/-- First matching snapshot on the ordinary exact walk, including its first stop. -/
+def firstQuery? (n : Nat) (c : Choice) : Option Snapshot :=
+  (exactPrefix n).find? (fun s => s.square.form.query == c.query)
+
+def occurrenceOn? (n : Nat) (c : Choice) : Option Handoff.Occurrence := do
+  let s ← firstQuery? n c
+  let .returned hit := reverseSquare n s.square | none
   return ⟨s.square, hit⟩
+
+def occurrence? (h : History) (c : Choice) : Option Handoff.Occurrence := occurrenceOn? h.input c
 
 theorem sixReturns (h : History) (c : Choice) : occurrence? h c = some (match h, c with
     | .n34277, .p127 => ⟨⟨22, ⟨233, 127, 225⟩, 15⟩, ⟨11, 261, 261, 1, 1⟩⟩

@@ -1,16 +1,21 @@
-# Two bits at the handoff
+# One or two bits at the root-15 handoff
 
-**Three attainable messages are necessary and sufficient to decide whether to turn.** The walker commits once at $F_1$, before the driver chooses which root-15 square to show. Dido sees the message and $(P,Q)$. The low two bits of $Q_1$ suffice. [TwoBit.twoBitHandoff](formal/Return/TwoBit.lean#L68) · [Fixed-length lower bound](formal/Return/TwoBit.lean#L83)
+**The three named histories require three attainable messages, hence two fixed-width bits. With an odd composite input promised to support both queries on the ordinary exact walk, exactly one bit suffices.** In both games the walker commits at $F_1$. The driver then chooses $(127,225)$ or $(73,225)$. Dido sees only the message and the chosen $(P,Q)$ and must say whether reversing there returns a proper divisor. [Three-history handoff](formal/Return/TwoBit.lean#L74) · [Fixed-width lower bound](formal/Return/TwoBit.lean#L89) · [Composite handoff](formal/Return/TwoBitComposite.lean#L141)
 
-| Private $N$ | $Q_1$ | Sent bits | Query $(127,225)$ | Query $(73,225)$ |
-| --- | ---: | --- | --- | --- |
-| 34,277 | 433 | 01 | $F_{22}$ returns 1. Skip. | $F_{42}$ returns **151**. Turn. |
-| 37,279 | 30 | 10 | $F_{70}$ returns **11**. Turn. | $F_6$ returns 1. Skip. |
-| 40,879 | 75 | 11 | $F_{20}$ returns 1. Skip. | $F_{70}$ returns 1. Skip. |
+An input supports both queries when both occur in the ordinary exact walk up to and **including its first stop**. A skip continues the walk. A turn or period stop includes that square and ends the search. The driver uses the first occurrence of the chosen query, and the evaluator reverses there to check the divisor against $N$. The table lists every odd input satisfying the occurrence rule. [Ordinary exact prefix](formal/Return/Records.lean#L125) · [First occurrence](formal/Return/TwoBit.lean#L26) · [Completeness theorem](formal/Return/TwoBitComposite.lean#L35) · [Four rows of checked returns](formal/Return/TwoBitComposite.lean#L67)
 
-Lean finds each query on the ordinary exact walk, up to and including its first stop. It reverses from that occurrence to $P'=P$, extracts the divisor, and tests properness against the private $N$. The form index in the table is for the reader. Dido receives the same public query in every cell of a column. [Reachable occurrences](formal/Return/TwoBit.lean#L25) · [Six reverse equalities and divisors](formal/Return/TwoBit.lean#L30) · [Receiver’s arguments](formal/Return/TwoBit.lean#L42)
+| Private $N$ | $Q_1$ | Query $(127,225)$ | Query $(73,225)$ |
+| --- | ---: | --- | --- |
+| 13,577 (prime) | 258 | $F_{38}$ returns 1. Skip. | $F_{74}$ returns 1. Skip. |
+| 34,277 = 151 × 227 | 433 | $F_{22}$ returns 1. Skip. | $F_{42}$ returns **151**. Turn. |
+| 37,279 = 11 × 3,389 | 30 | $F_{70}$ returns **11**. Turn. | $F_6$ returns 1. Skip. |
+| 40,879 (prime) | 75 | $F_{20}$ returns 1. Skip. | $F_{70}$ returns 1. Skip. |
 
-Every pair of rows disagrees in at least one column. If a sender merged those rows, the driver could select that column and require opposite answers from the same decoder on identical arguments. Thus every correct deterministic sender distinguishes all three rows. The exhibited sender attains exactly 01, 10, and 11. Its decoder turns on the two bold cells. This prices the whole message at $F_1$. Queue entries can be written and consumed after the commitment. The minimum that must survive from an individual entry to decide whether to turn remains open. [Sender and decoder](formal/Return/TwoBit.lean#L45) · [Opening coefficients](formal/Return/TwoBit.lean#L50) · [Attainable messages](formal/Return/TwoBit.lean#L54)
+**On the original three histories**, the low two bits of $Q_1$ send 01 at 34,277, 10 at 37,279, and 11 at 40,879. Every pair of those rows disagrees in some column, which the driver can select after the commitment. Extending that encoder to 13,577 would also send 10 because $258\equiv30\pmod4$. At $(127,225)$ those two inputs return 1 and 11. [Original sender and decoder](formal/Return/TwoBit.lean#L51) · [Attainable messages](formal/Return/TwoBit.lean#L60) · [Low-bit collision](formal/Return/TwoBitComposite.lean#L74)
+
+**On the composite inputs**, send the parity of $Q_1$. Odd means turn at $(73,225)$ and even means turn at $(127,225)$. The opposite verdicts at $(127,225)$ force every correct sender to distinguish the two inputs. The two all-unit rows are prime. [Primality certificates](formal/Return/TwoBitComposite.lean#L107) · [Composite domain](formal/Return/TwoBitComposite.lean#L112) · [Parity upper and lower bounds](formal/Return/TwoBitComposite.lean#L141)
+
+To exhaust the possible inputs, take $a=\widehat Q$ at $(73,225)$ and $s=\lfloor\sqrt D\rfloor$. The forward recurrence gives $a\le s+73$. For odd $N$, the radicand is 2 or 3 modulo 4, so $s^2<D=73^2+225a\le73^2+225(s+73)$. Thus $s<298$ and $a\le370$. Lean recovers the candidate input from each $a$ from 0 through 370, checks its initialization branch, and tests both outward occurrences. This prices the whole message sent at $F_1$. The minimum that must survive from an individual queue entry to decide whether to turn remains open. [Preceding coefficient bound](formal/Return/ForwardInvariant.lean#L109) · [Exhaustive calculation](formal/Return/TwoBitComposite.lean#L30)
 
 ## Identify a marked departure
 
@@ -27,7 +32,7 @@ Given two different marks, choose the query that consumes the first. This forces
 
 ## Preserve the first match
 
-On every odd input, the signed forward update preserves $P^2+\widehat Q Q=D$ starting from $F_1$. Suppose the input is also squarefree and $Q=r^2$ at an eligible square. An even $r$ would give $D\equiv P^2\pmod4$, whereas $D$ is 2 or 3 modulo 4. A prime dividing both $r$ and $D$ would divide $P$, forcing its square to divide $D$. This prime is odd, so its square would also divide $N$, including in the initialization branch $D=2N$. Thus $r$ is odd and coprime to $D$. [Forward invariant](formal/Return/ForwardInvariant.lean#L99) · [Eligible roots](formal/Return/LocalSigns.lean#L112)
+On every odd input, the signed forward update preserves $P^2+\widehat Q Q=D$ starting from $F_1$. Suppose the input is also squarefree and $Q=r^2$ at an eligible square. An even $r$ would give $D\equiv P^2\pmod4$, whereas $D$ is 2 or 3 modulo 4. A prime dividing both $r$ and $D$ would divide $P$, forcing its square to divide $D$. This prime is odd, so its square would also divide $N$, including in the initialization branch $D=2N$. Thus $r$ is odd and coprime to $D$. [Forward invariant](formal/Return/ForwardInvariant.lean#L100) · [Eligible roots](formal/Return/LocalSigns.lean#L112)
 
 For a saved residue $t$ and query residue $u$ of the same key $r$, the invariant gives $t^2\equiv D\equiv u^2\pmod r$. Take a prime power $\ell^e\mid r$ with $e\ge1$. If $\ell$ divided both $t-u$ and $t+u$, it would divide $2u$, which is a unit modulo $\ell$. Thus its entire power divides one of the two factors. The roots are equal or opposite modulo $\ell^e$, and the upper-half bit modulo $\ell$ distinguishes the two signs. [Prime-power alternatives](formal/Return/LocalSigns.lean#L137) · [One bit for a prime power](formal/Return/LocalSigns.lean#L167)
 

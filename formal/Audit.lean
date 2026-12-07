@@ -78,6 +78,22 @@ import Return
 #check Return.TwoBit.attainableMessages
 #print axioms Return.TwoBit.attainableMessages
 
+-- Classify outward occurrences first, then price the handoff on odd composites.
+#check Return.TwoBit.inputsWithBoth
+#print axioms Return.TwoBit.inputsWithBoth
+#check Return.TwoBit.candidateList
+#print axioms Return.TwoBit.candidateList
+#check Return.TwoBit.fourDivisorRows
+#print axioms Return.TwoBit.fourDivisorRows
+#check Return.TwoBit.lowBitsCollision
+#print axioms Return.TwoBit.lowBitsCollision
+#check Return.TwoBit.primeRows
+#print axioms Return.TwoBit.primeRows
+#check Return.TwoBit.compositeInputs
+#print axioms Return.TwoBit.compositeInputs
+#check Return.TwoBit.compositeOneBitHandoff
+#print axioms Return.TwoBit.compositeOneBitHandoff
+
 -- The private mark changes the identification obligation at four shared queries.
 #check Return.Marked.ordinaryTrace
 #print axioms Return.Marked.ordinaryTrace
@@ -212,7 +228,7 @@ import Return
 #check Return.Deadline.registeredReceipts
 #print axioms Return.Deadline.registeredReceipts
 
--- Save F₁₄ and test F₁₆ with no departure message.
+-- Two zero-bit policies at F₁₄: probe F₁₆, or use the public opening square root.
 #check Return.Deadline.Control.controlDeadline
 #print axioms Return.Deadline.Control.controlDeadline
 #check Return.Deadline.Control.controlHandoff
@@ -225,6 +241,10 @@ import Return
 #print axioms Return.Deadline.Control.probeReceipts
 #check Return.Deadline.Control.probePrices
 #print axioms Return.Deadline.Control.probePrices
+#check Return.Deadline.Control.openingRoots
+#print axioms Return.Deadline.Control.openingRoots
+#check Return.Deadline.Control.openingRootReceipts
+#print axioms Return.Deadline.Control.openingRootReceipts
 
 -- Recover the odd input by one paid advance and remove arbitrary departure advice.
 #check Return.Serial.consecutiveObservations
@@ -249,6 +269,8 @@ import Return
 #print axioms Return.DeadlineFamily.eligible
 #check Return.DeadlineFamily.inverseStart
 #print axioms Return.DeadlineFamily.inverseStart
+#check Return.DeadlineFamily.initializerRevealsBit
+#print axioms Return.DeadlineFamily.initializerRevealsBit
 #check Return.DeadlineFamily.threeReturns
 #print axioms Return.DeadlineFamily.threeReturns
 #check Return.DeadlineFamily.ordinaryHandoff
@@ -279,6 +301,10 @@ import Return
 #print axioms Return.DeadlineFamily.fillsPrefix
 #check Return.DeadlineFamily.leadingTen
 #print axioms Return.DeadlineFamily.leadingTen
+#check Return.DeadlineFamily.example10
+#print axioms Return.DeadlineFamily.example10
+#check Return.DeadlineFamily.example10Separation
+#print axioms Return.DeadlineFamily.example10Separation
 #check Return.DeadlineFamily.example101
 #print axioms Return.DeadlineFamily.example101
 #check Return.DeadlineFamily.squareRootGrid
