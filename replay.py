@@ -19,16 +19,20 @@ def cutoff(d):
     return isqrt(isqrt(64 * d))  # floor(2 sqrt(2 sqrt(D)))
 
 
+def advance(s, form):
+    prev_q, p, q = form
+    quotient = (s + p) // q
+    next_p = quotient * q - p
+    return Form(q, next_p, prev_q + quotient * (p - next_p))
+
+
 def forward(d):
     """Yield F_1 through F_(B+2). The first execution of 2a has i = 0."""
     s = isqrt(d)
     form = Form(1, s, d - s * s)
     yield 1, form
     for index in range(2, 2 * cutoff(d) + 3):
-        prev_q, p, q = form
-        quotient = (s + p) // q
-        next_p = quotient * q - p
-        form = Form(q, next_p, prev_q + quotient * (p - next_p))
+        form = advance(s, form)
         assert form.p**2 + form.prev_q * form.q == d
         yield index, form
 
@@ -85,15 +89,18 @@ class Return(NamedTuple):
     divisor: int
 
 
+def inverse_root(d, s, form, root):
+    p = s - (s - form.p) % root
+    assert (d - p * p) % root == 0
+    return Form(root, p, (d - p * p) // root)
+
+
 def reverse(n, event):
     """Independent of both records. Recover each next Q by exact division."""
     d = radicand(n)
     s = isqrt(d)
-    p = s - (s - event.form.p) % event.root
-    prev_q = event.root
-    assert (d - p * p) % prev_q == 0
-    q = (d - p * p) // prev_q
-    start = Form(prev_q, p, q)
+    start = inverse_root(d, s, event.form, event.root)
+    _, p, q = start
     checks = 0
     while True:
         next_p = ((s + p) // q) * q - p

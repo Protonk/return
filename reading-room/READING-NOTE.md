@@ -50,6 +50,8 @@ On the second input the $d=0$ trials cost 66 calls. At $d=1$, the eleven trials 
 
 On Fontein’s circle an exact position determines the last reduced point at or before it and an offset. On a higher-dimensional torus the geometry singles out no forward direction. Whoever specifies the infrastructure supplies a **reduction map**, which determines the representations and the giant steps. In examples from global fields even the $n+1$ available baby-step functions can miss some minima. **For SQUFOF, what certificate, carried through composition and reduction, would guarantee that a jump lands within the remaining search allowance of a proper symmetry point?** Finding and checking that certificate could be timed against the 66 and 152 simulated transitions above. [Fontein, Proposition 3.4 and Remark 3.5](papers/2010-fontein-infrastructure.pdf#page=8) · [§4, pp. 11–12](papers/2010-fontein-infrastructure.pdf#page=11)
 
+At 473 two such products reduce to the same proper symmetry. Keeping the quadratic multiplier recovers three earlier reduction digits for one source and five for the other. Including the outgoing equality gives four checks and six. Against a scan that shares its prefixes, producing and verifying these certificates cost more on the tested ordinary composites. [The two products and the measured costs](../ROUTE-SELECTION.md#what-to-keep-through-composition)
+
 Run the arithmetic and then the selector replay from the repository root. The latter uses the project’s pinned Lean toolchain.
 
 ~~~sh

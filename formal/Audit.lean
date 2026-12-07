@@ -297,6 +297,36 @@ import Return
 #print axioms Return.DeadlineFamily.growthAndSpacing
 #check Return.DeadlineFamily.gapAtInputSize
 #print axioms Return.DeadlineFamily.gapAtInputSize
+
+-- The price of finding a route, its source, and the first symmetry.
+#check Return.RouteSearch.probeResidue
+#print axioms Return.RouteSearch.probeResidue
+#check Return.RouteSearch.routeAfterProbe
+#print axioms Return.RouteSearch.routeAfterProbe
+#check Return.RouteSearch.inputResidue
+#print axioms Return.RouteSearch.inputResidue
+#check Return.RouteSearch.sharedExample10
+#print axioms Return.RouteSearch.sharedExample10
+#check Return.RouteSearch.offFamily
+#print axioms Return.RouteSearch.offFamily
+#check Return.RouteSearch.sameSymmetry473
+#print axioms Return.RouteSearch.sameSymmetry473
+#check Return.RouteCertificate.firstHit
+#print axioms Return.RouteCertificate.firstHit
+#check Return.RouteCertificate.words473
+#print axioms Return.RouteCertificate.words473
+#check Return.RouteCertificate.rejectedWord77
+#print axioms Return.RouteCertificate.rejectedWord77
+#check Return.RouteSearch.pastUnit77
+#print axioms Return.RouteSearch.pastUnit77
+#check Return.RouteSearch.queue13207
+#print axioms Return.RouteSearch.queue13207
+#check Return.RouteSearch.rows13207
+#print axioms Return.RouteSearch.rows13207
+#check Return.RouteSearch.route13207
+#print axioms Return.RouteSearch.route13207
+#check Return.RouteSearch.forced13207
+#print axioms Return.RouteSearch.forced13207
 #check Return.DeadlineFamily.fillsPrefix
 #print axioms Return.DeadlineFamily.fillsPrefix
 #check Return.DeadlineFamily.leadingTen
