@@ -46,6 +46,28 @@ def forward (n : Nat) : List Visit :=
   let d := radicand n
   walk d.sqrt (2 * cutoff d + 2) 1 (initial n)
 
+/-- Inspect a short prefix even when the full forward allowance is enormous. -/
+def forwardPrefix (n count : Nat) : List Visit :=
+  let d := radicand n
+  walk d.sqrt (min count (2 * cutoff d + 2)) 1 (initial n)
+
+theorem forwardPrefix_extends (n count : Nat) :
+    ∃ tail, forward n = forwardPrefix n count ++ tail := by
+  apply extend _ _ _ _ _ (Nat.min_le_right ..)
+where
+  extend (s k fuel i : Nat) (f : Form) (le : k ≤ fuel) :
+      ∃ tail, walk s fuel i f = walk s k i f ++ tail := by
+    induction k generalizing fuel i f with
+    | zero => exact ⟨_, rfl⟩
+    | succ k ih =>
+      cases fuel with
+      | zero => omega
+      | succ fuel =>
+        by_cases period : i % 2 = 0 ∧ f.q = 1
+        · exact ⟨[], by simp [walk, period]⟩
+        · obtain ⟨tail, eq⟩ := ih fuel (i+1) (advance s f) (by omega)
+          exact ⟨tail, by simp [walk, period, eq]⟩
+
 structure Square where
   index : Nat
   form : Form
