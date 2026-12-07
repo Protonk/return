@@ -2,6 +2,19 @@
 
 At $N=7{,}433$, the square at $F_{40}$ asks for $104\bmod15=14$. The key-15 writes, in order, have residues $4,14,1,11$. Exact lookup consumes through 14. Keeping only the upper-half bit modulo 5 matches 4 first and leaves 14. Both say “skip.” The position of the match determines what survives for the next lookup. [Queue example](../TWO-BITS.md#preserve-the-first-match) · [Checked suffixes](../formal/Return/FirstMatch.lean#L138)
 
+## Which Newton iterate starts the continued fraction?
+
+BRIMOR’s Step A requires $g=\lfloor\sqrt{kN}\rfloor$. In §3.4 the update is $x_{n+1}=\lfloor(x_n^2+kN)/(2x_n)\rfloor$, starting above the root. The authors stop when $x_{n+1}\ge x_n$ and return $x_{n+1}$. Take $k=1$ and $x_0=6$ on two odd composites. [Step A, p. 184](papers/1975-morrison-brillhart-factoring-f7.pdf#page=2) · [Printed stopping rule, p. 186](papers/1975-morrison-brillhart-factoring-f7.pdf#page=4)
+
+| $N$ | First update | Stopping update | Printed return | $\lfloor\sqrt N\rfloor$ |
+| --- | --- | --- | ---: | ---: |
+| $33=3\cdot11$ | $\lfloor69/12\rfloor=5$ | $\lfloor58/10\rfloor=5$ | 5 | 5 |
+| $35=5\cdot7$ | $\lfloor71/12\rfloor=5$ | $\lfloor60/10\rfloor=6$ | 6 | 5 |
+
+Write $M=kN$ and $m=\lfloor\sqrt M\rfloor$. For $x>\sqrt M$, the Newton average $(x+M/x)/2$ lies in $[\sqrt M,x)$, so the integer iterates decrease to $m$. The next iterate is $m+\lfloor(M-m^2)/(2m)\rfloor$. It rises to $m+1$ exactly at $M=(m+1)^2-1$. Every odd $m\ge3$ gives such a composite $N=m(m+2)$ with $k=1$.
+
+For $k=1$, BRIMOR’s Step A and Shanks’s (3)–(4) both initialize $Q_1=N-g^2$. At 35 the older iterate gives $Q_1=35-5^2=10$, the first denominator in the project’s walk. Using §3.4’s returned 6 in the paper’s formula gives $35-6^2=-1$, outside the required range $0<Q_1<2\sqrt N$. [BRIMOR’s recurrence and bound, p. 185](papers/1975-morrison-brillhart-factoring-f7.pdf#page=3) · [Shanks’s initializer for both algorithms, p. 2](papers/1982-shanks-squfof.pdf#page=2) · [Return.initial](../formal/Return/Walk.lean#L18)
+
 ## Two visits to one reduced form
 
 In Lenstra’s HP-67 table for $\Delta=40{,}919{,}537$, rows 9 and 40 have identical coefficients $(a,b)=(86,6371)$. The last column gives their accumulated distances from the unit form. Subtracting the printed entries gives

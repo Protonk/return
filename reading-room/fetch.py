@@ -14,6 +14,12 @@ PAPERS = (
         "8233d4d8fc4eb3b15e878c37937f38ec597041c1ed6e85a3950af40e3a20a010",
     ),
     (
+        "1975-morrison-brillhart-factoring-f7.pdf",
+        "https://web.archive.org/web/20250721085945id_/https://www.ams.org/journals/mcom/"
+        "1975-29-129/S0025-5718-1975-0371800-5/S0025-5718-1975-0371800-5.pdf",
+        "ceab3b0e80dad2106278bd75a08c564b51ef0ca48cea0953d622e050730851c0",
+    ),
+    (
         "2008-gower-wagstaff-square-form-factorization.pdf",
         "https://homes.cerias.purdue.edu/~ssw/squfof.pdf",
         "51f8133c24f8796caa234781caab2c2c80bf56077a5c4247499fffb8bedde516",
