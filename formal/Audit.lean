@@ -379,3 +379,49 @@ import Return
 #print axioms Return.WordProbe.fixedAddressFails
 #check Return.WordProbe.publicAddressWins
 #print axioms Return.WordProbe.publicAddressWins
+
+-- Public completions, shared sources and three ways to play from the same F6.
+#check PublicWordPolicy.retainsInput
+#print axioms PublicWordPolicy.retainsInput
+#check PublicWordPolicy.completeTables
+#print axioms PublicWordPolicy.completeTables
+#check PublicWordPolicy.atCommonDeadline
+#print axioms PublicWordPolicy.atCommonDeadline
+#check PublicWordPolicy.timesAndDivisors
+#print axioms PublicWordPolicy.timesAndDivisors
+#check PublicWordPolicy.beforeCommonSource
+#print axioms PublicWordPolicy.beforeCommonSource
+#check PublicPolicyCloseout.fixedAndPaidReceipts
+#print axioms PublicPolicyCloseout.fixedAndPaidReceipts
+#check PublicPolicyCloseout.actions
+#print axioms PublicPolicyCloseout.actions
+#check PublicPolicyCloseout.ordinaryReceipts
+#print axioms PublicPolicyCloseout.ordinaryReceipts
+#check PublicPolicyCloseout.noEarlier
+#print axioms PublicPolicyCloseout.noEarlier
+
+-- The first winning machine word at address 27 and the three fixed addresses across promises.
+#check WordAddressReview.observations
+#print axioms WordAddressReview.observations
+#check WordAddressReview.firstReturns
+#print axioms WordAddressReview.firstReturns
+#check WordAddressReview.collisions
+#print axioms WordAddressReview.collisions
+#check WordAddressCloseout.firstDifferentBit
+#print axioms WordAddressCloseout.firstDifferentBit
+#check WordAddressReview.firstSeparatingWord
+#print axioms WordAddressReview.firstSeparatingWord
+#check WordAddressReview.addresses
+#print axioms WordAddressReview.addresses
+#check WordAddressCloseout.noFixedPair
+#print axioms WordAddressCloseout.noFixedPair
+#check WordAddressCloseout.fixedTriple
+#print axioms WordAddressCloseout.fixedTriple
+
+-- A committed source at word two and an eleven-tick live controller using bit two of word zero.
+#check PublicWordPolicy.Three.observations
+#print axioms PublicWordPolicy.Three.observations
+#check PublicWordPolicy.Three.addressTests
+#print axioms PublicWordPolicy.Three.addressTests
+#check PublicPolicyCloseout.lowAddressReceipts
+#print axioms PublicPolicyCloseout.lowAddressReceipts
