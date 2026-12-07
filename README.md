@@ -16,6 +16,8 @@ Let each receiver resume after a unit return at 25,853. The exact queue, trying 
 
 SQUFOF walks the continued fraction of a square root using small integer coefficients. At a square it can take an inverse square root of the form and walk to a symmetry point. There, two consecutive middle coefficients agree and an end coefficient supplies a divisor. Short recurrences and modest working storage make this attractive for splitting small cofactors inside a larger factorization. [Shanks, pp. 2, 9–10](https://homes.cerias.purdue.edu/~ssw/shanks.pdf#page=9) · [Gower and Wagstaff, introduction](https://homes.cerias.purdue.edu/~ssw/squfof.pdf#page=1)
 
+The offline reading room opens the papers at the reverse walk, queue deletion, composition, and reduction. Its worked examples recover the class number in Lenstra’s HP-67 calculation and count the simulated transitions used to choose an eleven-tick route. [Reading room](reading-room/README.md) · [Calculations and replay](reading-room/READING-NOTE.md)
+
 ## Reproduce the first investigation
 
 Run from the repository root with Python 3.8 or later and the pinned Lean 4.33.1 toolchain.
